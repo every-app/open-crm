@@ -61,6 +61,9 @@ export const createContactSchema = z.object({
   email: text(CONTACT_EMAIL_MAX),
   phone: text(100),
   title: text(CONTACT_TITLE_MAX),
+  linkedinUrl: text(2048),
+  twitterUrl: text(2048),
+  githubUrl: text(2048),
   /** Null or left out: the company behind a work email, if any. */
   companyId: z.string().min(1).nullable().optional(),
   ownerId: z.string().min(1).nullable().optional(),
