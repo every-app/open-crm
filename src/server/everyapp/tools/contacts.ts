@@ -177,7 +177,9 @@ export const contactFiltersInput = z.object({
     .string()
     .max(200)
     .optional()
-    .describe("Words from a contact's name, email or company."),
+    .describe(
+      "Words from a contact's name, email, company or LinkedIn URL (a handle such as linkedin.com/in/ana-zed works).",
+    ),
   owners: ownersInput.describe(
     `Only contacts these members own, by email or id; "${UNASSIGNED}" for contacts nobody owns.`,
   ),
@@ -239,7 +241,7 @@ export async function contactListFilters(
 export const contactTools = {
   list_contacts: crmTool({
     description:
-      "Search and list contacts (people) with their email, title, company, owner, last activity and lists, and the custom fields shown as table columns. Every word of `query` must match their name, email or company. 25 a page unless pageSize says, newest first unless sorted.",
+      "Search and list contacts (people) with their email, title, company, owner, last activity and lists, and the custom fields shown as table columns. Every word of `query` must match their name, email, company or LinkedIn URL. 25 a page unless pageSize says, newest first unless sorted.",
     risk: "read",
     input: contactFiltersInput
       .extend({

@@ -102,14 +102,15 @@ const companySummary = {
 // statement: six words are plenty.
 const MAX_SEARCH_WORDS = 6;
 
-// The name, email and company name, joined by spaces. A word has no spaces,
-// so it turns up in the joined text exactly when it turns up in one of them,
-// and binds one pattern instead of one per column.
-const searchable = sql`coalesce(${contact.firstName}, '') || ' ' || coalesce(${contact.lastName}, '') || ' ' || coalesce(${contact.email}, '') || ' ' || coalesce(${company.name}, '')`;
+// The name, email, company name and LinkedIn URL, joined by spaces. A word
+// has no spaces, so it turns up in the joined text exactly when it turns up in
+// one of them, and binds one pattern instead of one per column.
+const searchable = sql`coalesce(${contact.firstName}, '') || ' ' || coalesce(${contact.lastName}, '') || ' ' || coalesce(${contact.email}, '') || ' ' || coalesce(${company.name}, '') || ' ' || coalesce(${contact.linkedinUrl}, '')`;
 
 /**
- * The search: every word must turn up in the first name, last name, email or
- * company name, so "ana acme" finds Ana at Acme.
+ * The search: every word must turn up in the first name, last name, email,
+ * company name or LinkedIn URL, so "ana acme" finds Ana at Acme and
+ * "linkedin.com/in/ana-zed" finds Ana.
  */
 function searchWords(q: string): SQL | undefined {
   return and(
@@ -351,6 +352,8 @@ type NewContact = {
   companyId: string | null;
   ownerId: string | null;
   linkedinUrl?: string | null;
+  twitterUrl?: string | null;
+  githubUrl?: string | null;
   source?: RecordSource;
 };
 
