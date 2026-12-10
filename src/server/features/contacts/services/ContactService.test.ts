@@ -99,16 +99,17 @@ describe("ContactService", () => {
     ).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
-  it("searches every word across name, email and company, and sorts by last name", async () => {
+  it("searches every word across name, email, company and LinkedIn URL, and sorts by last name", async () => {
     const ana = await create(A, {
       firstName: "Ana",
       lastName: "Zed",
       email: "ana@acme.com",
     });
-    await create(A, {
+    const bo = await create(A, {
       firstName: "Bo",
       lastName: "Adams",
       email: "bo@beta.io",
+      linkedinUrl: " https://www.linkedin.com/in/bo-adams ",
     });
     await create(A, { firstName: "carl" });
     await ContactService.updateContact(A, { id: ana.id, ownerId: "user_a" });
@@ -117,6 +118,13 @@ describe("ContactService", () => {
     expect(await names(A, { q: "beta" })).toEqual(["Bo Adams"]);
     expect(await names(A, { q: "ana beta" })).toEqual([]);
     expect(await names(A, { q: "100%" })).toEqual([]);
+    // Someone known only by their LinkedIn profile is found by it.
+    expect(await names(A, { q: "linkedin.com/in/BO-ADAMS" })).toEqual([
+      "Bo Adams",
+    ]);
+    expect((await ContactService.getContact(A, bo.id)).linkedinUrl).toBe(
+      "https://www.linkedin.com/in/bo-adams",
+    );
     // People known by one name come last either way.
     expect(await names(A)).toEqual(["Bo Adams", "Ana Zed", "carl"]);
     expect(await names(A, { dir: "desc" })).toEqual([
