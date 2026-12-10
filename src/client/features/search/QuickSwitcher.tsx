@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Autocomplete } from "@base-ui/react/autocomplete";
-import { Search } from "lucide-react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { QueryError } from "@/client/components/QueryState";
 import {
   Dialog,
@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/client/components/ui/dialog";
 import { useSidebar } from "@/client/components/ui/sidebar";
-import { Spinner } from "@/client/components/ui/spinner";
+import { Spinner } from "@/client/components/optic";
 import { EntityLogo, PersonAvatar } from "@/client/features/records/cells";
 import {
   useAppSearch,
@@ -53,7 +53,7 @@ export function QuickSwitcher() {
       // The shortcut shows when the row has room for it beside the queue.
       className="@container flex h-8 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-background px-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
-      <Search className="size-4 shrink-0" aria-hidden />
+      <MagnifyingGlassIcon className="size-4 shrink-0" aria-hidden />
       <span className="flex-1 text-left">Search</span>
       <kbd className="hidden rounded border border-border px-1 font-sans text-[0.65rem] @[7rem]:inline">
         {IS_MAC ? "⌘K" : "Ctrl K"}
@@ -127,10 +127,7 @@ export function QuickSwitcherDialog() {
 
   return (
     <Dialog open={open} onOpenChange={show}>
-      <DialogContent
-        showCloseButton={false}
-        className="gap-0 overflow-hidden p-0 sm:max-w-lg"
-      >
+      <DialogContent showCloseButton={false} className="o-crm-switch">
         <DialogTitle className="sr-only">Search</DialogTitle>
         <DialogDescription className="sr-only">
           {dealsEnabled
@@ -150,14 +147,11 @@ export function QuickSwitcherDialog() {
           autoHighlight="always"
           keepHighlight
         >
-          <div className="flex items-center gap-2 border-b border-border px-3">
+          <div className="o-crm-switch-search">
             {results.isFetching ? (
-              <Spinner className="size-4 shrink-0 text-muted-foreground" />
+              <Spinner />
             ) : (
-              <Search
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden
-              />
+              <MagnifyingGlassIcon aria-hidden />
             )}
             <Autocomplete.Input
               // Typing straight after ⌘K lands here, not before the dialog
@@ -168,13 +162,13 @@ export function QuickSwitcherDialog() {
                   ? "Search companies, contacts and deals…"
                   : "Search companies and contacts…"
               }
-              className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              className="o-crm-switch-input"
             />
           </div>
           {searching && results.isError ? (
             // Above the matches of an earlier search for the same letters,
             // when there are any: they stay, and may be out of date.
-            <div className="flex justify-center px-4 py-6">
+            <div className="o-crm-switch-empty">
               <QueryError
                 error={results.error}
                 fallback="Couldn't search."
@@ -185,7 +179,7 @@ export function QuickSwitcherDialog() {
             </div>
           ) : (
             <Autocomplete.Empty>
-              <p className="px-4 py-6 text-center text-sm text-muted-foreground">
+              <p className="o-crm-switch-empty" data-slot="combobox-empty">
                 {!searching
                   ? "Type at least two characters."
                   : results.isFetching
@@ -194,10 +188,13 @@ export function QuickSwitcherDialog() {
               </p>
             </Autocomplete.Empty>
           )}
-          <Autocomplete.List className="max-h-80 overflow-y-auto overscroll-contain p-1 empty:p-0">
+          <Autocomplete.List className="o-crm-switch-list">
             {(group: { value: RecordKind; items: Hit[] }) => (
               <Autocomplete.Group key={group.value} items={group.items}>
-                <Autocomplete.GroupLabel className="px-2 py-1.5 text-xs text-muted-foreground">
+                <Autocomplete.GroupLabel
+                  className="o-crm-switch-group"
+                  data-slot="combobox-label"
+                >
                   {GROUP_LABELS[group.value]}
                 </Autocomplete.GroupLabel>
                 <Autocomplete.Collection>
@@ -206,7 +203,8 @@ export function QuickSwitcherDialog() {
                       key={`${hit.kind}:${hit.id}`}
                       value={hit}
                       onClick={() => go(hit)}
-                      className="flex cursor-default items-center gap-2.5 rounded-md px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+                      className="o-crm-switch-item"
+                      data-slot="combobox-item"
                     >
                       {hit.kind === "contact" ? (
                         <PersonAvatar src={hit.imageUrl} name={hit.label} />
@@ -218,10 +216,10 @@ export function QuickSwitcherDialog() {
                           name={hit.label}
                         />
                       )}
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate">{hit.label}</span>
+                      <span className="o-crm-switch-text">
+                        <span>{hit.label}</span>
                         {hit.detail ? (
-                          <span className="truncate text-xs text-muted-foreground">
+                          <span className="o-crm-switch-detail">
                             {hit.detail}
                           </span>
                         ) : null}

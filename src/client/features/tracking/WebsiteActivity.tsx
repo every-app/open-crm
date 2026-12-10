@@ -15,10 +15,8 @@ function channel(touch: Touch): string {
 function Property({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="contents">
-      <dt className="truncate text-xs leading-5 text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="min-w-0 px-2">{children}</dd>
+      <dt className="o-crm-prop-label">{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }
@@ -42,7 +40,7 @@ export function WebsiteActivity({ record }: { record: WebsiteActivityInput }) {
 
   return (
     <SheetSection title="Website activity">
-      <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-2 gap-y-1.5 text-sm">
+      <dl className="o-crm-facts">
         <Property label="Page views">
           <span className="tabular-nums">
             {activity.views.toLocaleString("en-US")}

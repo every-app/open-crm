@@ -4,7 +4,7 @@ import {
   SettingsRow,
   SettingsSection,
 } from "@/client/components/SettingsSection";
-import { Button } from "@/client/components/ui/button";
+import { Btn } from "@/client/components/optic";
 
 /** A settings page's last section: its destructive actions, a row each. */
 export function DangerZone({ children }: { children: ReactNode }) {
@@ -32,14 +32,9 @@ export function DangerRow({
 }) {
   return (
     <SettingsRow label={label} description={description}>
-      <Button
-        variant="outline"
-        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-        pending={pending}
-        onClick={onClick}
-      >
+      <Btn variant="danger" size="sm" pending={pending} onClick={onClick}>
         {action}
-      </Button>
+      </Btn>
     </SettingsRow>
   );
 }

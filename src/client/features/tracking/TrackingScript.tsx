@@ -1,17 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
+import { ConfirmAction, Seg } from "@/client/components/optic";
 import {
   SettingsCard,
+  SettingsRow,
   SettingsSection,
 } from "@/client/components/SettingsSection";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/client/components/ui/accordion";
-import { Badge } from "@/client/components/ui/badge";
 import { CodeBlock } from "@/client/features/settings/CodeBlock";
 import { TitleWithStatus } from "@/client/features/settings/ConnectionStatus";
 import { DangerRow, DangerZone } from "@/client/features/settings/DangerZone";
@@ -24,12 +18,29 @@ import {
 } from "@/serverFunctions/tracking";
 
 function Status({ settings }: { settings: TrackingSettings }) {
-  if (settings.paused) return <Badge variant="warning">Paused</Badge>;
-  if (settings.receivingSince) {
-    return <Badge variant="success">Receiving page views</Badge>;
+  if (settings.paused) {
+    return (
+      <span className="o-ws-status" data-tone="warn">
+        Paused
+      </span>
+    );
   }
-  return <Badge variant="outline">No page views yet</Badge>;
+  if (settings.receivingSince) {
+    return (
+      <span className="o-ws-status" data-tone="ok">
+        Receiving page views
+      </span>
+    );
+  }
+  return <span className="o-ws-status">No page views yet</span>;
 }
+
+type Method = "html" | "gtm";
+
+const METHODS: { value: Method; label: string }[] = [
+  { value: "html", label: "Paste into your HTML" },
+  { value: "gtm", label: "Google Tag Manager" },
+];
 
 /**
  * The tag, one way to install it at a time as the original CRM folds them
@@ -54,6 +65,10 @@ export function TrackingScript({
       ),
   );
 
+  const [method, setMethod] = useState<Method>("html");
+  const snippet =
+    method === "html" ? settings.snippet : settings.tagManagerSnippet;
+
   return (
     <SettingsSection
       title={
@@ -63,26 +78,29 @@ export function TrackingScript({
       }
     >
       <SettingsCard>
-        <Accordion defaultValue={["html"]}>
-          <InstallMethod
-            value="html"
-            label="Paste it into your HTML"
-            snippet={settings.snippet}
-          />
-          <InstallMethod
-            value="gtm"
-            label="Add it through Google Tag Manager"
-            snippet={settings.tagManagerSnippet}
-          >
-            <ol className="list-decimal space-y-1 pl-4 text-xs text-muted-foreground">
+        <SettingsRow stacked label="Install it">
+          <div className="o-ws-fit">
+            <Seg
+              size="sm"
+              label="How to install the script"
+              value={method}
+              onChange={setMethod}
+              options={METHODS}
+            />
+          </div>
+          {snippet ? (
+            <CodeBlock value={snippet} successMessage="Copied." />
+          ) : null}
+          {method === "gtm" ? (
+            <ol className="o-crm-steps">
               <li>In Tag Manager, add a new Custom HTML tag.</li>
               <li>
-                Paste this snippet — not the one above — as the tag&apos;s HTML.
+                Paste this snippet — not the HTML one — as the tag&apos;s HTML.
               </li>
               <li>Trigger it on All Pages, then publish the container.</li>
             </ol>
-          </InstallMethod>
-        </Accordion>
+          ) : null}
+        </SettingsRow>
         <SwitchRow
           label="Pause tracking"
           hint="The script keeps loading and records nothing."
@@ -92,31 +110,6 @@ export function TrackingScript({
         />
       </SettingsCard>
     </SettingsSection>
-  );
-}
-
-/** One way to install the tag: a row that opens onto its snippet. */
-function InstallMethod({
-  value,
-  label,
-  snippet,
-  children,
-}: {
-  value: "html" | "gtm";
-  label: string;
-  snippet: string | null;
-  children?: ReactNode;
-}) {
-  return (
-    <AccordionItem value={value} className="px-5">
-      <AccordionTrigger className="border-0 py-4">{label}</AccordionTrigger>
-      <AccordionContent className="space-y-3 pb-4">
-        {snippet ? (
-          <CodeBlock value={snippet} successMessage="Copied." />
-        ) : null}
-        {children}
-      </AccordionContent>
-    </AccordionItem>
   );
 }
 
@@ -141,16 +134,15 @@ export function RotateSiteId() {
         onClick={() => setRotating(true)}
       />
       {rotating ? (
-        <ConfirmDialog
+        <ConfirmAction
           title="Rotate the site ID?"
           confirmLabel="Rotate"
-          destructive
           pending={rotate.isPending}
           onClose={() => setRotating(false)}
           onConfirm={() => rotate.mutate(undefined)}
         >
           Every copy of the old script stops recording at once.
-        </ConfirmDialog>
+        </ConfirmAction>
       ) : null}
     </DangerZone>
   );

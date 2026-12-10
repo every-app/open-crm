@@ -2,11 +2,14 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import type { SortingState } from "@tanstack/react-table";
-import { Building2, Plus, Upload } from "lucide-react";
+import {
+  BuildingsIcon,
+  PlusIcon,
+  UploadSimpleIcon,
+} from "@phosphor-icons/react";
 import { difference, findLast } from "remeda";
 import { toast } from "sonner";
-import { cn } from "cn";
-import { PageHeader } from "@/client/components/PageHeader";
+import { PageFrame, PageHead, SelectionDock } from "@/client/components/optic";
 import { QueryError } from "@/client/components/QueryState";
 import {
   DataTable,
@@ -51,6 +54,7 @@ import {
   LIST_MEMBERSHIP_FILTER_KEYS,
   clearedFilters,
   columnVisibility,
+  isFirstRun,
   isListFiltered,
   searchFromSavedView,
   useListSelection,
@@ -105,11 +109,9 @@ export function CompaniesPage() {
 
   // A list from the sidebar (`?list=`) shows in this page, its stages and board with it.
   const lists = useQuery(listsQueryOptions());
-  const openList = search.list
-    ? lists.data?.find(
-        (list) => list.id === search.list && list.entity === "COMPANY",
-      )
-    : undefined;
+  const openList = lists.data?.find(
+    (list) => list.id === search.list && list.entity === "COMPANY",
+  );
   const board = Boolean(
     openList && openList.stages.length > 0 && search.view === "board",
   );
@@ -131,7 +133,7 @@ export function CompaniesPage() {
         : []),
       ...rest,
       // An open list is the list every row is in: no Lists column.
-      ...(openList ? [] : [listsColumn<CompanyRow>()]),
+      ...(openList ? [] : [listsColumn<CompanyRow>(2)]),
       ...fieldColumns,
     ];
   }, [input.archived, anchorRef, fieldColumns, openList]);
@@ -167,65 +169,84 @@ export function CompaniesPage() {
 
   const newCompany = (
     <Button onClick={() => setCreating(true)}>
-      <Plus data-icon="inline-start" />
+      <PlusIcon data-icon="inline-start" />
       New company
     </Button>
   );
   const importCsv = (
     <Button variant="outline" onClick={() => setImporting(true)}>
-      <Upload data-icon="inline-start" />
+      <UploadSimpleIcon data-icon="inline-start" />
       Import CSV
     </Button>
   );
 
+  const firstRun = isFirstRun(query.data?.total, search, COMPANY_FILTER_KEYS);
+
+  // An open list sets the title, its description and the stage bar: wait for
+  // it rather than show the plain page and move once it lands.
+  if (search.list && lists.isPending) return <div className="o-crm-page" />;
+
   return (
-    <div className="flex h-full flex-col overflow-auto px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
-      {/* The rows scroll inside the table's card, under its header. */}
-      {/* A board takes the full width, its columns scrolling sideways past it. */}
-      <div
-        className={cn(
-          "mx-auto flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4",
-          !board && "max-w-7xl",
-        )}
-      >
-        <PageHeader
-          title={
-            openList ? (
-              <ListTitle list={openList} />
-            ) : input.archived ? (
-              "Archived companies"
-            ) : (
-              "Companies"
-            )
-          }
-          description={
-            openList ? <ListDescription list={openList} /> : undefined
-          }
-          actions={
-            <>
-              {input.archived ? null : (
-                <AddMatchingToList
+    <div className="o-crm-page">
+      <PageFrame
+        head={
+          <PageHead
+            title={
+              openList ? (
+                <ListTitle list={openList} />
+              ) : input.archived ? (
+                "Archived companies"
+              ) : (
+                "Companies"
+              )
+            }
+            description={
+              openList ? <ListDescription list={openList} /> : undefined
+            }
+            actions={
+              <>
+                {input.archived ? null : (
+                  <AddMatchingToList
+                    entity="COMPANY"
+                    filters={input}
+                    filtered={isListFiltered(search, TOOLBAR_FILTER_KEYS)}
+                    total={query.data?.total}
+                    openListId={openList?.id}
+                  />
+                )}
+                <CsvMenu
                   entity="COMPANY"
-                  filters={input}
-                  filtered={isListFiltered(search, TOOLBAR_FILTER_KEYS)}
-                  total={query.data?.total}
-                  openListId={openList?.id}
+                  columns={COMPANY_EXPORT}
+                  fetchPage={(page, pageSize) =>
+                    listCompanies({ data: { ...input, page, pageSize } })
+                  }
+                  onImport={() => setImporting(true)}
+                  list={openList}
+                  canDeleteList={canPurge}
                 />
-              )}
-              <CsvMenu
-                entity="COMPANY"
-                columns={COMPANY_EXPORT}
-                fetchPage={(page, pageSize) =>
-                  listCompanies({ data: { ...input, page, pageSize } })
-                }
-                onImport={() => setImporting(true)}
-                list={openList}
-                canDeleteList={canPurge}
+                {firstRun ? null : newCompany}
+              </>
+            }
+          />
+        }
+        dock={
+          board ? null : (
+            <SelectionDock
+              count={selection.selectedIds.length}
+              total={query.data?.rows.length ?? 0}
+              onClear={selection.clear}
+            >
+              <CompanyBulkActions
+                ids={selection.selectedIds}
+                openList={openList}
+                archived={input.archived}
+                canPurge={canPurge}
+                onDone={selection.clear}
               />
-              {newCompany}
-            </>
-          }
-        />
+            </SelectionDock>
+          )
+        }
+      >
         {openList ? (
           <ListBar
             list={openList}
@@ -253,6 +274,8 @@ export function CompaniesPage() {
         ) : (
           <DataTable
             table={table}
+            columnsChosen={search.hide !== undefined}
+            label={openList ? openList.name : "Companies"}
             isLoading={query.isPending}
             isFiltered={isListFiltered(search, COMPANY_FILTER_KEYS)}
             onClearFilters={
@@ -260,7 +283,7 @@ export function CompaniesPage() {
                 ? () => setSearch(clearedFilters(clearKeys))
                 : undefined
             }
-            filteredTitle="No matches"
+            filteredTitle="No companies match"
             error={
               query.isError ? (
                 <QueryError
@@ -274,17 +297,20 @@ export function CompaniesPage() {
             empty={
               input.archived
                 ? {
-                    icon: Building2,
-                    media: "icon",
+                    icon: BuildingsIcon,
                     title: "No archived companies",
+                    description:
+                      "Companies you archive wait here until you restore them.",
                   }
                 : openList
                   ? {
-                      icon: Building2,
-                      media: "icon",
+                      icon: BuildingsIcon,
                       title: "This list is empty",
+                      description:
+                        "Select companies in Companies and add them from Actions.",
                       action: (
                         <Button
+                          variant="outline"
                           nativeButton={false}
                           render={<Link to="/companies" />}
                         >
@@ -293,19 +319,23 @@ export function CompaniesPage() {
                       ),
                     }
                   : {
-                      icon: Building2,
-                      media: "icon",
-                      title: "No companies",
+                      icon: BuildingsIcon,
+                      title: "No companies yet",
+                      size: "page",
+                      description:
+                        "Add a company or import a CSV. Adding a contact with a work email adds their company too.",
                       action: (
-                        <div className="flex flex-wrap justify-center gap-2">
+                        <>
                           {newCompany}
                           {importCsv}
-                        </div>
+                        </>
                       ),
                     }
             }
             toolbar={
               <RecordListToolbar
+                title="Companies"
+                count={query.data?.total}
                 entity="COMPANY"
                 table={table}
                 search={search}
@@ -320,19 +350,6 @@ export function CompaniesPage() {
                 facetCounts={query.data?.facetCounts}
                 filters={filters}
                 filterKeys={COMPANY_FILTER_KEYS}
-                selection={{
-                  count: selection.selectedIds.length,
-                  onClear: selection.clear,
-                  actions: (
-                    <CompanyBulkActions
-                      ids={selection.selectedIds}
-                      openList={openList}
-                      archived={input.archived}
-                      canPurge={canPurge}
-                      onDone={selection.clear}
-                    />
-                  ),
-                }}
               />
             }
             footer={
@@ -340,6 +357,7 @@ export function CompaniesPage() {
                 page={input.page}
                 pageSize={input.pageSize}
                 totalCount={query.data?.total ?? null}
+                noun={{ one: "company", many: "companies" }}
                 isLoading={query.isPlaceholderData}
                 // Prev and next are links, each page a step the browser's
                 // Back returns to; a page put back in range replaces its own.
@@ -353,11 +371,10 @@ export function CompaniesPage() {
             onRowHover={(row) =>
               prefetchRecord({ kind: "company", id: row.original.id })
             }
-            scrollClassName="min-h-0 flex-1"
             activeRowId={findLast(stack, (ref) => ref.kind === "company")?.id}
           />
         )}
-      </div>
+      </PageFrame>
 
       {importing ? (
         <ImportDialog entity="COMPANY" onClose={() => setImporting(false)} />

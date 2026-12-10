@@ -5,9 +5,13 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { ExternalLink, Mail, Phone } from "lucide-react";
+import {
+  ArrowSquareOutIcon,
+  EnvelopeSimpleIcon,
+  PhoneIcon,
+} from "@phosphor-icons/react";
 import { cn } from "cn";
-import { Button, buttonVariants } from "@/client/components/ui/button";
+import { Button } from "@/client/components/ui/button";
 import { Input } from "@/client/components/ui/input";
 import {
   Select,
@@ -28,11 +32,13 @@ import { normalizeUrl } from "@/shared/safe-url";
 // mistaken for a saved one.
 
 /** The column every property on a sheet lines up on, custom fields too. */
-export const PROPERTY_ROW = "grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2";
-export const PROPERTY_LABEL = "truncate text-xs text-muted-foreground";
-/** A value that edits on click, looking like text until it's hovered. */
-export const PROPERTY_CONTROL =
-  "h-8 w-full justify-start border border-transparent px-2 text-sm font-normal hover:border-input hover:bg-transparent";
+export const PROPERTY_ROW = "o-crm-prop";
+export const PROPERTY_LABEL = "o-crm-prop-label";
+/**
+ * A value that edits on click, looking like text until it's hovered: on a
+ * button, a select's trigger or a combobox's (crm.css).
+ */
+export const PROPERTY_CONTROL = "o-crm-value";
 
 /** A property row: its label, then the value or its editor. */
 export function PropertyRow({
@@ -45,7 +51,7 @@ export function PropertyRow({
   children: ReactNode;
 }) {
   return (
-    <div className={cn(PROPERTY_ROW, "items-center")}>
+    <div className={PROPERTY_ROW}>
       <label htmlFor={htmlFor} className={PROPERTY_LABEL}>
         {label}
       </label>
@@ -138,7 +144,6 @@ export function InlineField({
           {...field.editor}
           value={field.draft}
           placeholder={placeholder}
-          className="h-8 px-2"
           onChange={(event) => field.setDraft(event.target.value)}
           onBlur={field.commit}
           onKeyDown={(event) => {
@@ -150,20 +155,19 @@ export function InlineField({
           }}
         />
       ) : (
-        <div className="flex min-w-0 items-center">
+        <div className="o-crm-value-row">
           <Button
             id={id}
             variant="ghost"
             size="sm"
-            // It gives way to what sits beside it rather than overflow.
-            className={cn(PROPERTY_CONTROL, "min-w-0 shrink")}
+            className={PROPERTY_CONTROL}
             pending={saving}
             onClick={field.edit}
           >
             {shown ? (
               <span className="truncate">{format ? format(shown) : shown}</span>
             ) : (
-              <span className="truncate text-muted-foreground">—</span>
+              <span className="o-crm-value-empty">—</span>
             )}
           </Button>
           {value && !saving ? <ValueLink type={type} value={value} /> : null}
@@ -180,11 +184,19 @@ export function InlineField({
 function ValueLink({ type, value }: { type: FieldType; value: string }) {
   const link =
     type === "url"
-      ? { href: normalizeUrl(value), icon: <ExternalLink />, label: "Open" }
+      ? {
+          href: normalizeUrl(value),
+          icon: <ArrowSquareOutIcon />,
+          label: "Open",
+        }
       : type === "email"
-        ? { href: `mailto:${value}`, icon: <Mail />, label: "Email" }
+        ? {
+            href: `mailto:${value}`,
+            icon: <EnvelopeSimpleIcon />,
+            label: "Email",
+          }
         : type === "tel"
-          ? { href: `tel:${value}`, icon: <Phone />, label: "Call" }
+          ? { href: `tel:${value}`, icon: <PhoneIcon />, label: "Call" }
           : null;
   if (!link?.href) return null;
   return (
@@ -193,7 +205,7 @@ function ValueLink({ type, value }: { type: FieldType; value: string }) {
       target={type === "url" ? "_blank" : undefined}
       rel="noreferrer"
       aria-label={`${link.label} ${value}`}
-      className={buttonVariants({ variant: "ghost", size: "icon-xs" })}
+      className="o-btn o-btn-quiet o-sm o-icon-btn"
     >
       {link.icon}
     </a>
@@ -238,22 +250,15 @@ export function InlineTextArea({
     <Button
       variant="ghost"
       aria-label={`Edit ${label.toLowerCase()}`}
-      className={cn(
-        "w-full justify-start border border-transparent px-2 text-left font-normal whitespace-pre-wrap hover:border-input hover:bg-transparent",
-        // Text gets room; an empty one is a line, as an empty property is.
-        shown ? "h-auto min-h-16 items-start py-2" : "h-8",
-      )}
+      // Text gets room; an empty one is a line, as an empty property is.
+      className={cn(PROPERTY_CONTROL, shown && "o-crm-value-long")}
       pending={saving}
       onClick={field.edit}
     >
       {shown ? (
-        <span className="min-w-0 text-sm text-pretty text-muted-foreground">
-          {shown}
-        </span>
+        <span className="o-crm-value-text">{shown}</span>
       ) : (
-        <span className="text-sm text-muted-foreground">
-          Add a {label.toLowerCase()}
-        </span>
+        <span className="o-crm-value-empty">Add a {label.toLowerCase()}</span>
       )}
     </Button>
   );
@@ -285,11 +290,7 @@ export function InlineSelectField({
         }}
         disabled={saving}
       >
-        <SelectTrigger
-          id={id}
-          size="sm"
-          className="h-8 w-full border-transparent bg-transparent px-2 shadow-none hover:border-input"
-        >
+        <SelectTrigger id={id} size="sm" className={PROPERTY_CONTROL}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

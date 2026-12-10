@@ -142,10 +142,8 @@ export function ContactOverview({
 function Property({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="contents">
-      <dt className="truncate text-xs leading-5 text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="min-w-0 px-2">{children}</dd>
+      <dt className="o-crm-prop-label">{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }
@@ -157,7 +155,7 @@ function Relationship({ contact }: { contact: Contact }) {
   if (emails === 0 && meetings === 0 && colleagues.length === 0) return null;
   return (
     <SheetSection title="Relationship">
-      <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-2 gap-y-1.5 text-sm">
+      <dl className="o-crm-facts">
         {emails > 0 ? (
           <Property label="Emails">
             <span className="tabular-nums">{emails}</span>

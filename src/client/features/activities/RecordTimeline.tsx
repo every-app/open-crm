@@ -1,6 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { QueryError } from "@/client/components/QueryState";
-import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
 import { Button } from "@/client/components/ui/button";
 import {
   Select,
@@ -44,11 +43,9 @@ export function RecordTimeline({ record }: { record: RecordRef }) {
   const history = useInfiniteQuery(timelineQueryOptions(record, view));
   const entries = history.data?.pages.flatMap((page) => page.entries) ?? [];
   return (
-    <section className="space-y-3 px-5 pt-3 pb-4">
-      <div className="flex min-h-7 items-center justify-between gap-3">
-        <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-          Activity
-        </h3>
+    <section className="o-crm-sec o-crm-timeline">
+      <div className="o-crm-sec-head">
+        <h3 className="o-sub-title">Activity</h3>
         {/* Nothing to narrow on a record with no activity at all. */}
         {view === "all" && entries.length === 0 ? null : (
           <Select
@@ -66,7 +63,7 @@ export function RecordTimeline({ record }: { record: RecordRef }) {
             <SelectTrigger
               aria-label="Show activity"
               size="sm"
-              className="w-40"
+              className="o-crm-timeline-view"
             >
               <SelectValue />
             </SelectTrigger>
@@ -82,7 +79,15 @@ export function RecordTimeline({ record }: { record: RecordRef }) {
       </div>
       <ActivityComposer record={record} />
       {history.isPending ? (
-        <SkeletonTableRows rows={5} columns={2} />
+        <div className="o-crm-timeline-loading" aria-hidden>
+          {[72, 56, 64, 48].map((width) => (
+            <span
+              key={width}
+              className="o-ghost"
+              style={{ width: `${width}%` }}
+            />
+          ))}
+        </div>
       ) : history.isError ? (
         <QueryError
           error={history.error}
@@ -91,7 +96,7 @@ export function RecordTimeline({ record }: { record: RecordRef }) {
           isRetrying={history.isFetching}
         />
       ) : entries.length === 0 ? (
-        <p className="py-2 text-sm text-muted-foreground">
+        <p className="o-crm-timeline-empty">
           {VIEWS.find((item) => item.value === view)?.empty}
         </p>
       ) : (
@@ -108,7 +113,7 @@ export function RecordTimeline({ record }: { record: RecordRef }) {
             <Button
               variant="outline"
               size="sm"
-              className="mt-4"
+              className="o-crm-timeline-more"
               pending={history.isFetchingNextPage}
               onClick={() => void history.fetchNextPage()}
             >
@@ -132,10 +137,8 @@ function TimelineDay({
 }) {
   return (
     <section>
-      <h4 className="sticky top-0 z-10 bg-popover py-2 text-xs font-medium tracking-wider text-muted-foreground uppercase">
-        {label}
-      </h4>
-      <ul className="divide-y divide-border">
+      <h4 className="o-crm-day">{label}</h4>
+      <ul className="o-crm-entries">
         {entries.map((entry) => (
           <TimelineEntry key={entry.id} entry={entry} record={record} />
         ))}

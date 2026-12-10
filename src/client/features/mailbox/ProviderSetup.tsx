@@ -1,12 +1,15 @@
-import { Info, TriangleAlert } from "lucide-react";
-import { SettingsCard, SettingsRow } from "@/client/components/SettingsSection";
-import { Alert, AlertTitle } from "@/client/components/ui/alert";
+import {
+  SettingsCard,
+  SettingsRow,
+  SettingsSection,
+} from "@/client/components/SettingsSection";
 import {
   COPY,
   notSetUpCopy,
   type ProviderStatus,
 } from "@/client/features/mailbox/connectionCopy";
 import { CodeBlock } from "@/client/features/settings/CodeBlock";
+import { Note } from "@/client/features/settings/layout";
 
 /**
  * While the gateway doesn't offer the provider there is nothing to connect
@@ -23,20 +26,19 @@ export function ProviderSetup({
 }) {
   const { name } = COPY[status.provider];
   return (
-    <div className="space-y-3">
-      <Alert variant={variant}>
-        {variant ? <TriangleAlert aria-hidden /> : <Info aria-hidden />}
-        <AlertTitle>
-          {status.setup ?? notSetUpCopy(name, status.settings)}
-        </AlertTitle>
-      </Alert>
+    <>
+      <Note tone={variant === "warning" ? "warn" : "info"}>
+        {status.setup ?? notSetUpCopy(name, status.settings)}
+      </Note>
       {status.command ? (
-        <SettingsCard>
-          <SettingsRow stacked label="Command">
-            <CodeBlock value={status.command} successMessage="Copied." />
-          </SettingsRow>
-        </SettingsCard>
+        <SettingsSection title="Set it up">
+          <SettingsCard>
+            <SettingsRow stacked label="Command">
+              <CodeBlock value={status.command} successMessage="Copied." />
+            </SettingsRow>
+          </SettingsCard>
+        </SettingsSection>
       ) : null}
-    </div>
+    </>
   );
 }

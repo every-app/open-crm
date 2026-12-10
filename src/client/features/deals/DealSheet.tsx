@@ -1,6 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { QueryError } from "@/client/components/QueryState";
-import { Badge } from "@/client/components/ui/badge";
 import { DealContacts } from "@/client/features/deals/DealContacts";
 import { DealOverview } from "@/client/features/deals/DealOverview";
 import { PURGE_CONSEQUENCE } from "@/client/features/deals/dealFormat";
@@ -51,7 +49,7 @@ export function DealSheet({ dealId }: { dealId: string }) {
                 </RecordLink>
               ),
               note: deal.archivedAt ? (
-                <Badge variant="secondary">Archived</Badge>
+                <span className="o-ws-tag">Archived</span>
               ) : null,
               actions: (
                 <RecordActionsMenu
@@ -73,14 +71,13 @@ export function DealSheet({ dealId }: { dealId: string }) {
           : undefined
       }
       error={
-        query.isError ? (
-          <QueryError
-            error={query.error}
-            fallback="This deal could not be loaded."
-            onRetry={() => void query.refetch()}
-            isRetrying={query.isFetching}
-          />
-        ) : undefined
+        query.isError
+          ? {
+              error: query.error,
+              onRetry: () => void query.refetch(),
+              isRetrying: query.isFetching,
+            }
+          : undefined
       }
       archived={
         deal?.archivedAt

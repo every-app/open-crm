@@ -1,13 +1,17 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { PRODUCT_NAME } from "@/client/lib/page-title";
 import type { LinkOptions } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { ComponentType } from "react";
-import { ChevronLeft } from "lucide-react";
+import { CaretLeftIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
+import { Wordmark } from "@/client/components/Wordmark";
 import { SidebarLists } from "@/client/features/lists/SidebarLists";
 import { workspaceQueryOptions } from "@/client/features/workspace/workspaceQueries";
-import { navItems, settingsNavItem } from "@/client/navigation/items";
+import {
+  navButtonClass,
+  navItems,
+  settingsNavItem,
+} from "@/client/navigation/items";
 import { getEveryAppAccount } from "@/serverFunctions/everyApp";
 import {
   Sidebar as UiSidebar,
@@ -21,9 +25,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/client/components/ui/sidebar";
-
-const navButtonClass =
-  "relative text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-active:before:absolute data-active:before:inset-y-1 data-active:before:left-0 data-active:before:w-[3px] data-active:before:rounded-r-full data-active:before:bg-primary";
 
 export const everyAppAccountQueryOptions = () => ({
   queryKey: ["every-app-account"],
@@ -83,14 +84,14 @@ export function Sidebar({
 
   return (
     <UiSidebar variant="inset" collapsible="offcanvas" className="md:!p-0">
-      <SidebarHeader className="gap-0 px-3 pb-1 pt-2">
+      <SidebarHeader className="gap-0 px-3 pt-2 pb-1">
         <EveryAppLink />
         <Link
           to="/"
           onClick={() => setOpenMobile(false)}
-          className="truncate px-1 pb-2 text-base font-semibold text-sidebar-foreground"
+          className="o-brand o-brand-sm px-1 pt-0.5 pb-3"
         >
-          {PRODUCT_NAME}
+          <Wordmark />
         </Link>
         {header}
       </SidebarHeader>
@@ -143,11 +144,11 @@ function EveryAppLink() {
       href={gatewayUrl ?? undefined}
       aria-label="Back to Every App"
       className={cn(
-        "mb-1 inline-flex h-7 w-fit items-center gap-0.5 rounded-md pl-0.5 pr-2 text-sm text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground",
+        "mb-1 inline-flex h-7 w-fit items-center gap-0.5 rounded-md pr-2 pl-0.5 text-sm text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground",
         accountQuery.isPending && "invisible",
       )}
     >
-      <ChevronLeft className="size-4" aria-hidden />
+      <CaretLeftIcon className="size-4" aria-hidden />
       <span>Every App</span>
     </a>
   );

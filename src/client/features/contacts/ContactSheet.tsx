@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Mail, Star } from "lucide-react";
-import { QueryError } from "@/client/components/QueryState";
-import { Badge } from "@/client/components/ui/badge";
+import { EnvelopeSimpleIcon, StarIcon } from "@phosphor-icons/react";
 import { Button } from "@/client/components/ui/button";
 import { fullName } from "@/client/features/companies/companyFormat";
 import { ContactDeals } from "@/client/features/contacts/ContactDeals";
@@ -10,6 +8,7 @@ import { ContactOverview } from "@/client/features/contacts/ContactOverview";
 import type { Contact } from "@/client/features/contacts/contactFormat";
 import { contactQueryOptions } from "@/client/features/contacts/contactQueries";
 import { useContactMutations } from "@/client/features/contacts/useContactMutations";
+import { recordListsQueryOptions } from "@/client/features/lists/listQueries";
 import {
   AddToFirstList,
   RecordListsSection,
@@ -21,6 +20,7 @@ import {
   SheetAdds,
 } from "@/client/features/records/RecordSheet";
 import { useRecordStack } from "@/client/features/records/recordStack";
+import { websiteActivityQueryOptions } from "@/client/features/tracking/trackingQueries";
 import { PersonAvatar } from "@/client/features/records/cells";
 import { workspaceQueryOptions } from "@/client/features/workspace/workspaceQueries";
 import { hasOrgPermission } from "@/shared/org-permissions";
@@ -36,7 +36,11 @@ export function ContactSheet({ contactId }: { contactId: string }) {
   const { back } = useRecordStack();
   // Deleted forever: their sheet goes, and the one under it shows again.
   const mutations = useContactMutations(contactId, { onPurged: back });
-  const contact = query.data;
+  // Its lists and website activity decide where every section sits, so the
+  // sheet waits for them rather than move once they land.
+  const lists = useQuery(recordListsQueryOptions("CONTACT", contactId));
+  const web = useQuery(websiteActivityQueryOptions({ contactId }));
+  const contact = lists.isPending || web.isPending ? undefined : query.data;
 
   return (
     <RecordSheetFrame
@@ -65,14 +69,13 @@ export function ContactSheet({ contactId }: { contactId: string }) {
           : undefined
       }
       error={
-        query.isError ? (
-          <QueryError
-            error={query.error}
-            fallback="This contact could not be loaded."
-            onRetry={() => void query.refetch()}
-            isRetrying={query.isFetching}
-          />
-        ) : undefined
+        query.isError
+          ? {
+              error: query.error,
+              onRetry: () => void query.refetch(),
+              isRetrying: query.isFetching,
+            }
+          : undefined
       }
       archived={
         contact?.archivedAt
@@ -118,7 +121,7 @@ function ContactActions({
           nativeButton={false}
           render={<a href={`mailto:${contact.email}`} />}
         >
-          <Mail data-icon="inline-start" />
+          <EnvelopeSimpleIcon data-icon="inline-start" />
           <span className="max-sm:sr-only">Email</span>
         </Button>
       ) : null}
@@ -130,7 +133,7 @@ function ContactActions({
           onClick={() => mutations.setPrimary.mutate(company.id)}
         >
           {mutations.setPrimary.isPending ? null : (
-            <Star data-icon="inline-start" />
+            <StarIcon data-icon="inline-start" />
           )}
           <span className="max-sm:sr-only">Make primary</span>
         </Button>
@@ -180,10 +183,10 @@ function contactNote(contact: Contact): ReactNode {
   if (!archived && !contact.isPrimaryContact) return null;
   return (
     <>
-      {archived ? <Badge variant="secondary">Archived</Badge> : null}
+      {archived ? <span className="o-ws-tag">Archived</span> : null}
       {contact.isPrimaryContact ? (
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-          <Star className="size-3 fill-current text-warning" aria-hidden />
+          <StarIcon className="size-3 fill-current text-warning" aria-hidden />
           Primary contact
         </span>
       ) : null}

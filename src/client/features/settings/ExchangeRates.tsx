@@ -2,22 +2,18 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
 import { toast } from "sonner";
 import { useState } from "react";
-import { InlineConfirm } from "@/client/components/InlineConfirm";
+import { TrashIcon } from "@phosphor-icons/react";
+import {
+  Btn,
+  ConfirmAction,
+  DataGrid,
+  type GridColumn,
+} from "@/client/components/optic";
 import {
   SettingsCard,
   SettingsSection,
 } from "@/client/components/SettingsSection";
 import { useAppForm } from "@/client/components/form/useAppForm";
-import { Badge } from "@/client/components/ui/badge";
-import { Button } from "@/client/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
 import {
   getErrorCode,
   getStandardErrorMessage,
@@ -35,6 +31,52 @@ import { manualRateFormSchema } from "@/types/schemas/currency";
 const formatRate = (rate: number) =>
   rate.toLocaleString("en-US", { maximumFractionDigits: 10 });
 
+type Rate = CurrencySettings["rates"][number];
+
+const COLUMNS: GridColumn<Rate>[] = [
+  {
+    id: "currency",
+    header: "Currency",
+    width: "minmax(160px, 1fr)",
+    cell: (rate) => (
+      <span>
+        <span className="o-crm-strong">{rate.currency}</span>
+        {rate.name ? <span className="o-ws-muted"> · {rate.name}</span> : null}
+      </span>
+    ),
+  },
+  {
+    id: "rate",
+    header: "Rate",
+    width: "120px",
+    align: "end",
+    cell: (rate) => formatRate(rate.rate),
+  },
+  {
+    id: "source",
+    header: "Source",
+    width: "96px",
+    hideBelow: 480,
+    cell: (rate) => (
+      <span className="o-ws-muted">
+        {rate.source === "MANUAL" ? "By hand" : "Fetched"}
+      </span>
+    ),
+  },
+  {
+    id: "asOf",
+    header: "As of",
+    width: "120px",
+    align: "end",
+    hideBelow: 400,
+    cell: (rate) => (
+      <span className="o-ws-muted">
+        <RelativeTime date={rate.asOf} />
+      </span>
+    ),
+  },
+];
+
 /**
  * Settings → Currencies' rates: fetched daily for everyone, and the
  * organization's own, which win. Owners and admins refresh them and enter
@@ -48,6 +90,7 @@ export function ExchangeRates({
   canManage: boolean;
 }) {
   const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<Rate | null>(null);
   const queryClient = useQueryClient();
   // Rates convert deals, which moves totals well beyond this page.
   const invalidateAll = () => queryClient.invalidateQueries();
@@ -73,6 +116,7 @@ export function ExchangeRates({
       await invalidateAll();
       toast.success("Rate removed.");
     },
+    onSettled: () => setRemoving(null),
   });
 
   const base = settings.reportingCurrency;
@@ -83,26 +127,23 @@ export function ExchangeRates({
       action={
         canManage ? (
           <>
-            <Button
-              variant="outline"
-              onClick={() => setAdding((value) => !value)}
-            >
+            <Btn size="sm" onClick={() => setAdding((value) => !value)}>
               {adding ? "Cancel" : "Add rate"}
-            </Button>
-            <Button
-              variant="outline"
+            </Btn>
+            <Btn
+              size="sm"
               pending={refresh.isPending}
               onClick={() => refresh.mutate()}
             >
               Refresh
-            </Button>
+            </Btn>
           </>
         ) : null
       }
     >
-      <SettingsCard>
+      <SettingsCard flush>
         {canManage && adding ? (
-          <div className="px-5 py-4">
+          <div className="o-crm-ws-pad">
             {/* Remounted per base, so it never offers the reporting currency. */}
             <ManualRateForm
               key={base}
@@ -112,84 +153,62 @@ export function ExchangeRates({
           </div>
         ) : null}
         {settings.rates.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-muted-foreground">
+          <p className="o-crm-ws-pad o-crm-ws-quiet">
             {settings.inUse.length > 0 &&
             settings.inUse.every((row) => row.currency === base)
               ? `All deals use ${base}. No conversion is needed.`
               : "Add a rate when you use another currency."}
           </p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Currency</TableHead>
-                <TableHead className="text-right">Rate</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead className="text-right">As of</TableHead>
-                {canManage ? (
-                  <TableHead className="w-24">
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                ) : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {settings.rates.map((rate) => (
-                <TableRow key={rate.currency}>
-                  <TableCell>
-                    <span className="font-medium">{rate.currency}</span>
-                    {rate.name ? (
-                      <span className="text-muted-foreground">
-                        {" "}
-                        · {rate.name}
-                      </span>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatRate(rate.rate)}
-                  </TableCell>
-                  <TableCell>
-                    {rate.source === "MANUAL" ? (
-                      <Badge variant="warning">By hand</Badge>
-                    ) : (
-                      <Badge variant="success">Fetched</Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
-                    <RelativeTime date={rate.asOf} />
-                  </TableCell>
-                  {canManage ? (
-                    <TableCell className="text-right">
-                      {rate.source === "MANUAL" ? (
-                        <InlineConfirm
-                          label={`Remove the ${rate.currency} rate entered by hand`}
-                          pending={
-                            remove.isPending &&
-                            remove.variables === rate.currency
-                          }
-                          onConfirm={() => remove.mutate(rate.currency)}
-                        />
-                      ) : null}
-                    </TableCell>
-                  ) : null}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataGrid
+            label="Exchange rates"
+            columns={COLUMNS}
+            rows={settings.rates}
+            getRowId={(rate) => rate.currency}
+            actionsWidth="48px"
+            rowActions={
+              canManage
+                ? (rate) =>
+                    rate.source === "MANUAL" ? (
+                      <button
+                        type="button"
+                        className="o-btn o-btn-quiet o-sm o-icon-btn"
+                        aria-label={`Remove the ${rate.currency} rate entered by hand`}
+                        title="Remove rate"
+                        tabIndex={-1}
+                        onClick={() => setRemoving(rate)}
+                      >
+                        <TrashIcon aria-hidden />
+                      </button>
+                    ) : null
+                : undefined
+            }
+          />
         )}
+        {/* The feed's free terms ask for this link wherever its rates show. */}
+        {settings.rates.some((rate) => rate.source !== "MANUAL") ? (
+          <p className="o-crm-ws-credit">
+            <a
+              href="https://www.exchangerate-api.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Rates By Exchange Rate API
+            </a>
+          </p>
+        ) : null}
       </SettingsCard>
-      {/* The feed's free terms ask for this link wherever its rates show. */}
-      {settings.rates.some((rate) => rate.source !== "MANUAL") ? (
-        <p className="text-right text-xs text-muted-foreground">
-          <a
-            href="https://www.exchangerate-api.com"
-            target="_blank"
-            rel="noreferrer"
-            className="underline-offset-4 hover:underline"
-          >
-            Rates By Exchange Rate API
-          </a>
-        </p>
+      {removing ? (
+        <ConfirmAction
+          title={`Remove the ${removing.currency} rate?`}
+          confirmLabel="Remove"
+          pending={remove.isPending}
+          onConfirm={() => remove.mutate(removing.currency)}
+          onClose={() => setRemoving(null)}
+        >
+          Deals in {removing.currency} convert at the fetched rate again, if
+          there is one.
+        </ConfirmAction>
       ) : null}
     </SettingsSection>
   );
@@ -234,15 +253,15 @@ function ManualRateForm({
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-wrap items-end gap-3">
-        <div className="w-56">
+      <form.Form className="o-crm-rate-form">
+        <div className="o-crm-rate-currency">
           <form.AppField name="currency">
             {(field) => (
               <field.SelectField label="Currency" items={currencies} />
             )}
           </form.AppField>
         </div>
-        <div className="w-44">
+        <div className="o-crm-rate-value">
           <form.Subscribe selector={(state) => state.values.currency}>
             {(currency) => (
               <form.AppField name="rate">

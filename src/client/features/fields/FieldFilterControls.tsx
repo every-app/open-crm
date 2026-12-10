@@ -1,18 +1,18 @@
 import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  AlignLeft,
-  CalendarDays,
-  CircleUser,
-  Hash,
-  Link2,
-  List,
-  Mail,
-  Phone,
-  SquareCheck,
-  Type,
-  type LucideIcon,
-} from "lucide-react";
+  TextAlignLeftIcon,
+  CalendarDotsIcon,
+  UserCircleIcon,
+  HashIcon,
+  LinkSimpleIcon,
+  ListIcon,
+  EnvelopeSimpleIcon,
+  PhoneIcon,
+  CheckSquareIcon,
+  TextTIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import {
   countsFor,
   type ListFilter,
@@ -33,17 +33,17 @@ import type { FacetCounts } from "@/types/schemas/records";
 // how many). The value is what the list keeps in its URL
 // (`fieldFiltersSchema`) and hands to FieldValuesService.filterConditions.
 
-const TYPE_ICONS: Record<FieldType, LucideIcon> = {
-  TEXT: Type,
-  LONG_TEXT: AlignLeft,
-  NUMBER: Hash,
-  DATE: CalendarDays,
-  CHECKBOX: SquareCheck,
-  SELECT: List,
-  URL: Link2,
-  EMAIL: Mail,
-  PHONE: Phone,
-  USER: CircleUser,
+const TYPE_ICONS: Record<FieldType, Icon> = {
+  TEXT: TextTIcon,
+  LONG_TEXT: TextAlignLeftIcon,
+  NUMBER: HashIcon,
+  DATE: CalendarDotsIcon,
+  CHECKBOX: CheckSquareIcon,
+  SELECT: ListIcon,
+  URL: LinkSimpleIcon,
+  EMAIL: EnvelopeSimpleIcon,
+  PHONE: PhoneIcon,
+  USER: UserCircleIcon,
 };
 
 /** The most options or members one field's filter takes. */

@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDownIcon } from "@phosphor-icons/react";
+import { cn } from "cn";
 
 type SortableColumn = {
   getIsSorted: () => false | "asc" | "desc";
@@ -20,6 +21,11 @@ export function ariaSort(column: {
   return sorted === "desc" ? "descending" : "none";
 }
 
+/**
+ * A sortable column's header, as Optic draws it: the label in the header's
+ * ink, an arrow that shows on hover and stays while the column is sorted
+ * (flipped for ascending). Numbers and dates align to the end, arrow first.
+ */
 export function SortableHeader({
   column,
   label,
@@ -29,26 +35,20 @@ export function SortableHeader({
   label: string;
   align?: "left" | "right";
 }) {
+  const end = align === "right";
   const sorted = column.getIsSorted();
-  const content = (
+  return (
     <button
       type="button"
-      className="inline-flex max-w-full items-center gap-1 font-medium transition-colors hover:text-foreground"
+      className={cn("o-th", end && "o-num")}
+      data-sorted={sorted || undefined}
       onClick={column.getToggleSortingHandler()}
       aria-label={`Sort by ${label}`}
+      title={label}
     >
+      {end ? <ArrowDownIcon aria-hidden /> : null}
       <span className="truncate">{label}</span>
-      {sorted === "asc" ? (
-        <ArrowUp className="size-3 shrink-0" />
-      ) : sorted === "desc" ? (
-        <ArrowDown className="size-3 shrink-0" />
-      ) : null}
+      {end ? null : <ArrowDownIcon aria-hidden />}
     </button>
   );
-
-  if (align === "right") {
-    return <span className="flex w-full justify-end">{content}</span>;
-  }
-
-  return content;
 }

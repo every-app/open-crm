@@ -1,5 +1,4 @@
 import type { getDashboardSummary } from "@/serverFunctions/dashboard";
-import type { DealStage } from "@/shared/crm-enums";
 
 export type DashboardSummary = Awaited<ReturnType<typeof getDashboardSummary>>;
 
@@ -41,15 +40,3 @@ const MONTH = new Intl.DateTimeFormat(undefined, {
 export function monthLabel(month: string): string {
   return MONTH.format(new Date(`${month}-01T00:00:00Z`));
 }
-
-/**
- * The open stages along one blue ramp, lighter early and darker late (the
- * other way round on dark): the order is the meaning. Steps from the chart
- * palette's blue ramp, checked as an ordinal ramp against both card surfaces.
- */
-export const STAGE_FILL: Partial<Record<DealStage, string>> = {
-  DEMO_BOOKED: "bg-[#86b6ef] dark:bg-[#184f95]",
-  QUALIFIED_TO_BUY: "bg-[#5598e7] dark:bg-[#256abf]",
-  DECISION_MAKER_BOUGHT_IN: "bg-[#2a78d6] dark:bg-[#3987e5]",
-  CONTRACT_SENT: "bg-[#1c5cab] dark:bg-[#6da7ec]",
-};

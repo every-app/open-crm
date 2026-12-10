@@ -1,25 +1,29 @@
 import { useRef, type ReactNode } from "react";
-import { ArrowLeft, XIcon } from "lucide-react";
-import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
-import { Button } from "@/client/components/ui/button";
-import { Separator } from "@/client/components/ui/separator";
+import {
+  ArrowLeftIcon,
+  MagnifyingGlassMinusIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import { EmptyState } from "@/client/components/EmptyState";
+import { QueryError } from "@/client/components/QueryState";
+import { getErrorCode } from "@/client/lib/error-messages";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetTitle,
 } from "@/client/components/ui/sheet";
-import { Skeleton } from "@/client/components/ui/skeleton";
 import { RecordTimeline } from "@/client/features/activities/RecordTimeline";
 import { ArchivedRecordNotice } from "./ArchivedRecordNotice";
 import { useRecordStack } from "@/client/features/records/recordStack";
 import type { RecordRef } from "@/shared/records";
 
 // A record opens in a sheet over the page it was opened from
-// (RecordSheetHost). The shell is the same for companies, contacts and
-// deals: a header with Back (when it sits on another record's sheet), the
-// record's picture, name, status and actions, and Close; then one scroll of
-// the record's sections and, under them, its timeline.
+// (RecordSheetHost): a floating glass drawer, as OpenSEO's detail drawers. The
+// shell is the same for companies, contacts and deals: a header with Back
+// (when it sits on another record's sheet), the record's picture, name,
+// status and actions, and Close; then one scroll of the record's sections
+// and, under them, its timeline.
 
 export function RecordSheet({
   open,
@@ -49,7 +53,7 @@ export function RecordSheet({
         onFocus={onFocus}
         side="right"
         showCloseButton={false}
-        className="gap-0 p-0 outline-none data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
+        className="o-crm-sheet"
       >
         {children}
       </SheetContent>
@@ -67,10 +71,15 @@ type RecordHeader = {
   actions?: ReactNode;
 };
 
+const KIND_NAMES: Record<RecordRef["kind"], string> = {
+  company: "Company",
+  contact: "Contact",
+  deal: "Deal",
+};
+
 /**
  * A record's header, sections (`children`) and timeline. `header` is
- * undefined while the record loads or when it couldn't be loaded (`error`, a
- * QueryError).
+ * undefined while the record loads or when it couldn't be loaded (`error`).
  */
 export function RecordSheetFrame({
   record,
@@ -81,7 +90,8 @@ export function RecordSheetFrame({
 }: {
   record: RecordRef;
   header: RecordHeader | undefined;
-  error?: ReactNode;
+  /** Why the record couldn't be loaded, and the way to try again. */
+  error?: { error: unknown; onRetry: () => void; isRetrying: boolean };
   /** An archived record: when it was archived, and the way back. */
   archived?: { at: string; restoring: boolean; onRestore: () => void };
   children: ReactNode;
@@ -89,24 +99,24 @@ export function RecordSheetFrame({
   const { stack, back, close } = useRecordStack();
   return (
     <>
-      <div className="flex shrink-0 items-start gap-3 border-b border-border px-5 py-3">
+      <header className="o-crm-sheet-head">
         {stack.length > 1 ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <button
+            type="button"
+            className="o-btn o-btn-quiet o-sm o-icon-btn o-crm-sheet-back"
             aria-label="Back"
             onClick={back}
           >
-            <ArrowLeft />
-          </Button>
+            <ArrowLeftIcon aria-hidden />
+          </button>
         ) : null}
         {header ? (
           header.media
         ) : error ? null : (
-          <Skeleton className="size-10 rounded-md" />
+          <span className="o-ghost o-crm-ghost-media" />
         )}
-        <div className="min-w-0 flex-1 space-y-0.5 pt-0.5">
-          <SheetTitle className="text-lg leading-tight font-semibold [overflow-wrap:anywhere]">
+        <div className="o-crm-sheet-id">
+          <SheetTitle className="o-crm-sheet-title">
             {header ? (
               header.title
             ) : (
@@ -120,37 +130,35 @@ export function RecordSheetFrame({
               {header.description ? (
                 // One line: what it would wrap (a location, an industry) is in
                 // Details too.
-                <SheetDescription className="truncate">
+                <SheetDescription className="o-crm-sheet-desc">
                   {header.description}
                 </SheetDescription>
               ) : null}
               {header.note ? (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {header.note}
-                </div>
+                <div className="o-crm-sheet-note">{header.note}</div>
               ) : null}
             </>
           ) : error ? null : (
-            <Skeleton className="h-4 w-48" />
+            <span className="o-ghost o-crm-ghost-line" />
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="o-crm-sheet-actions">
           {header?.actions ? (
             <>
               {header.actions}
-              <Separator orientation="vertical" className="mx-1 h-5" />
+              <span aria-hidden className="o-crm-sheet-sep" />
             </>
           ) : null}
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <button
+            type="button"
+            className="o-btn o-btn-quiet o-sm o-icon-btn"
             aria-label="Close"
             onClick={close}
           >
-            <XIcon />
-          </Button>
+            <XIcon aria-hidden />
+          </button>
         </div>
-      </div>
+      </header>
       {header ? (
         <>
           {archived ? (
@@ -160,15 +168,39 @@ export function RecordSheetFrame({
               onRestore={archived.onRestore}
             />
           ) : null}
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="o-crm-sheet-body">
             {children}
             <RecordTimeline record={record} />
           </div>
         </>
       ) : error ? (
-        <div className="p-5">{error}</div>
+        getErrorCode(error.error) === "NOT_FOUND" ? (
+          // Not something the person did wrong: a neutral message, flush in
+          // the sheet as every message is.
+          <EmptyState
+            icon={MagnifyingGlassMinusIcon}
+            title={`${KIND_NAMES[record.kind]} not found`}
+            description="It may have been deleted, or the link is wrong."
+          />
+        ) : (
+          <div className="o-crm-sec">
+            <QueryError
+              error={error.error}
+              fallback={`This ${record.kind} could not be loaded.`}
+              onRetry={error.onRetry}
+              isRetrying={error.isRetrying}
+            />
+          </div>
+        )
       ) : (
-        <SkeletonTableRows className="p-5" rows={6} columns={2} />
+        <div className="o-crm-sec o-crm-sheet-loading" aria-hidden>
+          {[64, 48, 72, 56, 40, 60].map((width, index) => (
+            <span key={index} className="o-crm-prop">
+              <span className="o-ghost" style={{ width: 64 }} />
+              <span className="o-ghost" style={{ width: `${width}%` }} />
+            </span>
+          ))}
+        </div>
       )}
     </>
   );
@@ -185,16 +217,10 @@ export function SheetSection({
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-2 border-b border-border px-5 py-3">
+    <section className="o-crm-sec">
       {title || action ? (
-        <div className="flex min-h-5 items-center justify-between gap-3">
-          {title ? (
-            <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {title}
-            </h3>
-          ) : (
-            <span />
-          )}
+        <div className="o-crm-sec-head">
+          {title ? <h3 className="o-sub-title">{title}</h3> : <span />}
           {action}
         </div>
       ) : null}
@@ -209,9 +235,5 @@ export function SheetSection({
  * Takes no room when there is nothing to add.
  */
 export function SheetAdds({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap gap-1 border-b border-border px-3 py-2 empty:hidden">
-      {children}
-    </div>
-  );
+  return <div className="o-crm-sheet-adds">{children}</div>;
 }

@@ -1,25 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, getRouteApi } from "@tanstack/react-router";
-import { Users } from "lucide-react";
 import { cn } from "cn";
 import { z } from "zod";
-import { PageHeader } from "@/client/components/PageHeader";
+import { PageFrame, PageHead, Seg } from "@/client/components/optic";
 import { QueryError } from "@/client/components/QueryState";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/client/components/ui/select";
-import { SkeletonStatGrid } from "@/client/components/SkeletonPresets";
-import { Skeleton } from "@/client/components/ui/skeleton";
 import {
   DealsInProgress,
   OverdueTasks,
   RecentActivity,
 } from "@/client/features/dashboard/DashboardLists";
 import { ListsCard } from "@/client/features/dashboard/ListsCard";
+import { listsQueryOptions } from "@/client/features/lists/listQueries";
 import { SalesSummary } from "@/client/features/dashboard/SalesSummary";
 import { dashboardSummaryQueryOptions } from "@/client/features/dashboard/dashboardQueries";
 import { workspaceQueryOptions } from "@/client/features/workspace/workspaceQueries";
@@ -32,10 +23,12 @@ export const dashboardSearchSchema = z.object({
 
 const routeApi = getRouteApi("/_app/overview");
 
-const SCOPES = [
+const SCOPES: { value: "everyone" | "me"; label: string }[] = [
   { value: "everyone", label: "All deals" },
   { value: "me", label: "My deals" },
 ];
+
+const GHOST_PANELS = [false, false, true];
 
 /**
  * Home: what to act on today (overdue tasks and the lists), then what
@@ -45,12 +38,16 @@ const SCOPES = [
 export function DashboardPage() {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
-  const dealsEnabled =
-    useQuery(workspaceQueryOptions()).data?.dealsEnabled ?? false;
+  const workspace = useQuery(workspaceQueryOptions());
+  const dealsEnabled = workspace.data?.dealsEnabled ?? false;
+  // Whether deals are on and the lists decide which panels show and how tall
+  // they are: the grid waits for them rather than move once they land.
+  const lists = useQuery(listsQueryOptions());
   // Whose deals: everyone's while there are none to tell apart.
   const scope = dealsEnabled ? (search.scope ?? "everyone") : "everyone";
   const query = useQuery(dashboardSummaryQueryOptions(scope));
-  const summary = query.data;
+  const summary =
+    workspace.isPending || lists.isPending ? undefined : query.data;
   const hasSales =
     dealsEnabled &&
     summary &&
@@ -71,90 +68,85 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="flex min-h-full flex-col px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
-        <PageHeader
-          title="Overview"
-          actions={
-            dealsEnabled && summary?.multipleOwners ? (
-              <Select
-                items={SCOPES}
-                value={scope}
-                onValueChange={(next) => {
-                  if (next !== "me" && next !== "everyone") return;
-                  void navigate({
-                    search: (prev) => ({
-                      ...prev,
-                      scope: next === "everyone" ? undefined : next,
-                    }),
-                    replace: true,
-                  });
-                }}
-              >
-                <SelectTrigger aria-label="Deal owner" size="sm">
-                  <Users />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SCOPES.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : null
-          }
-        />
-
-        {summary ? (
-          <div
-            className={cn(
-              "space-y-6 transition-opacity",
-              // The other scope's figures are on their way.
-              query.isPlaceholderData && "opacity-60",
-            )}
-          >
-            {query.isError ? (
-              <QueryError
-                error={query.error}
-                fallback="The overview could not be refreshed."
-                onRetry={() => void query.refetch()}
-                isRetrying={query.isFetching}
-              />
-            ) : null}
-            <div
-              className={cn(
-                "grid items-start gap-6",
-                summary.overdueTasks.length > 0 && "lg:grid-cols-2",
-              )}
-            >
-              <OverdueTasks summary={summary} dealsEnabled={dealsEnabled} />
-              <ListsCard />
-            </div>
-            {hasSales ? <SalesSummary summary={summary} /> : null}
-            {dealsEnabled ? <DealsInProgress summary={summary} /> : null}
-            <RecentActivity summary={summary} dealsEnabled={dealsEnabled} />
-          </div>
-        ) : query.isError ? (
-          <QueryError
-            error={query.error}
-            fallback="The overview could not be loaded."
-            onRetry={() => void query.refetch()}
-            isRetrying={query.isFetching}
-            variant="page"
+    <div className="o-crm-page">
+      <PageFrame
+        head={
+          <PageHead
+            title="Overview"
+            actions={
+              dealsEnabled && summary?.multipleOwners ? (
+                <Seg
+                  size="sm"
+                  label="Deal owner"
+                  value={scope}
+                  options={SCOPES}
+                  onChange={(next) =>
+                    void navigate({
+                      search: (prev) => ({
+                        ...prev,
+                        scope: next === "everyone" ? undefined : next,
+                      }),
+                      replace: true,
+                    })
+                  }
+                />
+              ) : null
+            }
           />
-        ) : (
-          <div className="space-y-6" aria-busy>
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Skeleton className="h-48" />
-              <Skeleton className="h-48" />
+        }
+      >
+        <div className="o-area-dashboard">
+          {summary ? (
+            <>
+              {query.isError ? (
+                <QueryError
+                  error={query.error}
+                  fallback="The overview could not be refreshed."
+                  onRetry={() => void query.refetch()}
+                  isRetrying={query.isFetching}
+                />
+              ) : null}
+              <div
+                className={cn(
+                  "o-dash-grid",
+                  // The other scope's figures are on their way.
+                  query.isPlaceholderData && "o-dash-refetch",
+                )}
+              >
+                <OverdueTasks summary={summary} dealsEnabled={dealsEnabled} />
+                <ListsCard wide={summary.overdueTasks.length === 0} />
+                {hasSales ? <SalesSummary summary={summary} /> : null}
+                {dealsEnabled ? <DealsInProgress summary={summary} /> : null}
+                <RecentActivity summary={summary} dealsEnabled={dealsEnabled} />
+              </div>
+            </>
+          ) : query.isError ? (
+            <QueryError
+              error={query.error}
+              fallback="The overview could not be loaded."
+              onRetry={() => void query.refetch()}
+              isRetrying={query.isFetching}
+              variant="page"
+            />
+          ) : (
+            <div className="o-dash-grid" aria-busy>
+              {GHOST_PANELS.map((wide, index) => (
+                <section
+                  key={index}
+                  className={cn(
+                    "o-panel o-thick o-cast o-crm-loading",
+                    wide && "o-wide",
+                  )}
+                >
+                  <span className="o-ghost" style={{ width: 120 }} />
+                  <span className="o-ghost" style={{ width: "72%" }} />
+                  <span className="o-ghost" style={{ width: "56%" }} />
+                </section>
+              ))}
             </div>
-            {dealsEnabled ? <SkeletonStatGrid /> : null}
-            <Skeleton className="h-72" />
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </PageFrame>
     </div>
   );
 }

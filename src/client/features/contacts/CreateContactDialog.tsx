@@ -1,8 +1,8 @@
 import { revalidateLogic } from "@tanstack/react-form";
+import { GlassDialog } from "@/client/components/optic";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import { FormDialog } from "@/client/components/FormDialog";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Button } from "@/client/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/client/components/ui/field";
@@ -123,7 +123,7 @@ export function CreateContactDialog({
 
   return (
     <form.AppForm>
-      <FormDialog
+      <GlassDialog
         title="New contact"
         onClose={onClose}
         actions={
@@ -135,8 +135,8 @@ export function CreateContactDialog({
           </>
         }
       >
-        <form.Form id={FORM_ID} className="flex flex-col gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <form.Form id={FORM_ID}>
+          <div className="o-crm-pair">
             <form.AppField name="firstName">
               {(field) => (
                 <field.TextField
@@ -199,7 +199,7 @@ export function CreateContactDialog({
             {(field) => <field.SelectField label="Owner" items={owners} />}
           </form.AppField>
         </form.Form>
-      </FormDialog>
+      </GlassDialog>
     </form.AppForm>
   );
 }

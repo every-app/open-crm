@@ -1,8 +1,8 @@
 import { Link, rootRouteId, useMatch, useRouter } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
-import { Button } from "@/client/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/client/components/ui/card";
+import { Btn, btnClass } from "@/client/components/optic";
+import { StatusCard } from "@/client/components/StatusCard";
 
 export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
   const router = useRouter();
@@ -14,48 +14,40 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
   const message = getStandardErrorMessage(error, "Something went wrong.");
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardContent className="text-center text-destructive">
-          {message}
-        </CardContent>
-        <CardFooter className="flex flex-wrap justify-center gap-2">
-          <Button
-            onClick={() => {
-              void router.invalidate();
-            }}
-            size="sm"
-          >
-            Try again
-          </Button>
-          {isRoot ? (
-            <Button
-              nativeButton={false}
-              render={<Link to="/" />}
+      <StatusCard
+        centered
+        actions={
+          <>
+            <Btn
               size="sm"
-              variant="outline"
+              variant="primary"
+              onClick={() => {
+                void router.invalidate();
+              }}
             >
-              Contacts
-            </Button>
-          ) : (
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  to="/"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    window.history.back();
-                  }}
-                />
-              }
-              size="sm"
-              variant="outline"
-            >
-              Go back
-            </Button>
-          )}
-        </CardFooter>
-      </Card>
+              Try again
+            </Btn>
+            {isRoot ? (
+              <Link to="/" className={btnClass("secondary", "sm")}>
+                Contacts
+              </Link>
+            ) : (
+              <Link
+                to="/"
+                className={btnClass("secondary", "sm")}
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.history.back();
+                }}
+              >
+                Go back
+              </Link>
+            )}
+          </>
+        }
+      >
+        <p className="o-status-error">{message}</p>
+      </StatusCard>
     </div>
   );
 }

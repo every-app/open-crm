@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { QueryState } from "@/client/components/QueryState";
-import { SettingsPage } from "@/client/components/SettingsSection";
 import { useCanManageWorkspace } from "@/client/features/settings/settingsQueries";
 import { TrackingDomains } from "@/client/features/tracking/TrackingDomains";
 import {
@@ -26,30 +25,28 @@ export function TrackingSettings() {
   const query = useQuery(trackingSettingsQueryOptions());
 
   return (
-    <SettingsPage title="Tracking & Analytics">
-      <QueryState
-        query={query}
-        errorFallback="The tracking settings could not be loaded."
-      >
-        {(settings) =>
-          settings.ready && settings.siteId ? (
-            <>
-              <TrackingScript settings={settings} canManage={canManage} />
-              <VerifyInstallation canManage={canManage} />
-              {canManage ? <TrafficSources /> : null}
-              <TrackingRules settings={settings} canManage={canManage} />
-              <TrackingDomains settings={settings} canManage={canManage} />
-              <TrackingCookies settings={settings} canManage={canManage} />
-              {canManage ? <RotateSiteId /> : null}
-            </>
-          ) : (
-            <>
-              <TrackingDomains settings={settings} canManage={canManage} />
-              <TrackingRules settings={settings} canManage={canManage} />
-            </>
-          )
-        }
-      </QueryState>
-    </SettingsPage>
+    <QueryState
+      query={query}
+      errorFallback="The tracking settings could not be loaded."
+    >
+      {(settings) =>
+        settings.ready && settings.siteId ? (
+          <>
+            <TrackingScript settings={settings} canManage={canManage} />
+            <VerifyInstallation canManage={canManage} />
+            {canManage ? <TrafficSources /> : null}
+            <TrackingRules settings={settings} canManage={canManage} />
+            <TrackingDomains settings={settings} canManage={canManage} />
+            <TrackingCookies settings={settings} canManage={canManage} />
+            {canManage ? <RotateSiteId /> : null}
+          </>
+        ) : (
+          <>
+            <TrackingDomains settings={settings} canManage={canManage} />
+            <TrackingRules settings={settings} canManage={canManage} />
+          </>
+        )
+      }
+    </QueryState>
   );
 }

@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { useMutation } from "@tanstack/react-query";
-import { cn } from "cn";
+import { AlarmIcon } from "@phosphor-icons/react";
+import { cssVars } from "@/client/components/optic";
 import {
   Select,
   SelectContent,
@@ -8,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import { LIST_DOT } from "@/client/features/lists/listColors";
+import { LIST_TONE } from "@/client/features/lists/listColors";
 import { EmptyValue } from "@/client/features/records/cells";
 import { useInvalidateRecords } from "@/client/features/records/recordQueries";
 import type { ListSummary } from "@/server/features/lists/services/ListService";
@@ -31,24 +32,26 @@ type RowWithLists = { id: string; lists: ListChip[] };
 /** A list's name with its color, and its stage there when it has one. */
 function ListChipBadge({ chip }: { chip: ListChip }) {
   return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs">
-      <span
-        aria-hidden
-        className={cn("size-1.5 shrink-0 rounded-full", LIST_DOT[chip.color])}
-      />
-      <span className="truncate">
+    <span
+      className="o-crm-tag"
+      style={cssVars({ "--tag": LIST_TONE[chip.color] })}
+    >
+      <span aria-hidden className="o-crm-tag-dot" />
+      <span className="o-crm-tag-name">
         {chip.name}
         {chip.stage ? (
-          <span className="text-muted-foreground"> · {chip.stage}</span>
+          <span className="o-crm-tag-stage"> · {chip.stage}</span>
         ) : null}
       </span>
     </span>
   );
 }
 
+/** A record its list should follow up with: warn text, as the sidebar's. */
 export function DueBadge() {
   return (
-    <span className="inline-flex shrink-0 items-center rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">
+    <span className="o-crm-due">
+      <AlarmIcon aria-hidden />
       Due
     </span>
   );
@@ -58,21 +61,24 @@ export function DueBadge() {
  * The Lists column of the contacts and companies pages: the first list a
  * row is in, and how many more.
  */
-export function listsColumn<TRow extends RowWithLists>(): ColumnDef<TRow> {
+export function listsColumn<TRow extends RowWithLists>(
+  /** Which a narrow panel keeps first (`useFitColumns`). */
+  rank: 2 | 3,
+): ColumnDef<TRow> {
   return {
     id: "lists",
     header: "Lists",
     enableSorting: false,
-    meta: { label: "Lists", width: 190 },
+    meta: { label: "Lists", width: 200, rank },
     cell: ({ row }) => {
       const [first, ...more] = row.original.lists;
       if (!first) return <EmptyValue />;
       return (
-        <span className="flex min-w-0 items-center gap-1.5">
+        <span className="o-crm-tags">
           <ListChipBadge chip={first} />
           {more.length > 0 ? (
             <span
-              className="shrink-0 text-xs text-muted-foreground tabular-nums"
+              className="o-crm-tag-more"
               title={more.map((chip) => chip.name).join(", ")}
             >
               +{more.length}
@@ -93,7 +99,11 @@ export function stageColumn<TRow extends RowWithLists>(
     header: "Stage",
     enableSorting: false,
     // Room for the stage's name, and the Due badge in a list that follows up.
-    meta: { label: "Stage", width: list.followUpDays ? 180 : 152 },
+    meta: {
+      label: "Stage",
+      width: list.followUpDays ? 180 : 152,
+      rank: 1,
+    },
     cell: ({ row }) => {
       const chip = row.original.lists.find(
         (candidate) => candidate.id === list.id,
@@ -133,7 +143,7 @@ function StageCell({
     // The row opens its sheet on a click; the stage picker is its own.
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- only stops the row's click
     <div
-      className="flex items-center gap-1.5"
+      className="o-crm-stage-cell"
       onClick={(event) => event.stopPropagation()}
     >
       <Select
@@ -148,7 +158,7 @@ function StageCell({
         <SelectTrigger
           size="sm"
           aria-label="Stage"
-          className="h-7 min-w-0 border-transparent bg-transparent px-2 shadow-none hover:border-border"
+          className="o-crm-stage-pick"
         >
           <SelectValue />
         </SelectTrigger>

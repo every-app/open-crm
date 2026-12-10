@@ -12,6 +12,7 @@ Open CRM is the open-source CRM from [trycompai/crm](https://github.com/trycompa
 - Use idiomatic TypeScript. Use Zod to validate untrusted data and narrow runtime values at trust boundaries, including JSON columns read back from the database.
 - Prefer idiomatic TanStack Query, Router, and Form patterns for server state, routing, and submitted forms (`useAppForm`).
 - shadcn components in `src/client/components/ui/` are built on Base UI, not Radix. Compose them with the `render` prop, not `asChild`.
+- Build app screens from Optic (`src/client/components/optic/README.md`: its rules, components and states). Before calling a screen done, run `node .agents/skills/design-pass/scripts/check.mjs` on it with the dev server up.
 
 ## Tenancy (the invariant)
 

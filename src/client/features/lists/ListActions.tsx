@@ -1,5 +1,10 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ChevronDown, CircleDot, ListMinus, ListPlus } from "lucide-react";
+import {
+  CaretDownIcon,
+  CircleDashedIcon,
+  ListDashesIcon,
+  ListPlusIcon,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { Button } from "@/client/components/ui/button";
@@ -113,7 +118,7 @@ export function ListBulkItems({
   return (
     <>
       <BulkSubmenu
-        icon={ListPlus}
+        icon={ListPlusIcon}
         label="Add to list"
         className="max-h-72 min-w-48"
       >
@@ -131,7 +136,7 @@ export function ListBulkItems({
       </BulkSubmenu>
       {openList && openList.stages.length > 0 ? (
         <BulkSubmenu
-          icon={CircleDot}
+          icon={CircleDashedIcon}
           label="Set stage"
           className="max-h-72 min-w-44"
         >
@@ -160,7 +165,7 @@ export function ListBulkItems({
       ) : null}
       {openList ? (
         <DropdownMenuItem onClick={() => remove.mutate(openList)}>
-          <ListMinus />
+          <ListDashesIcon />
           Remove from {openList.name}
         </DropdownMenuItem>
       ) : null}
@@ -208,11 +213,11 @@ export function AddMatchingToList({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" pending={add.isPending} />}
+        render={<Button variant="ghost" pending={add.isPending} />}
       >
-        <ListPlus data-icon="inline-start" />
+        {add.isPending ? null : <ListPlusIcon aria-hidden />}
         Add {total.toLocaleString()} {total === 1 ? "match" : "matches"} to list
-        <ChevronDown data-icon="inline-end" className="text-muted-foreground" />
+        <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-72 w-56">
         {lists.map((list) => (

@@ -3,18 +3,16 @@ import {
   useQueryClient,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { EmptyState } from "@/client/components/EmptyState";
 import { QueryError } from "@/client/components/QueryState";
 import { RowActionsMenu } from "@/client/components/RowActionsMenu";
-import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/client/components/ui/dropdown-menu";
-import { Spinner } from "@/client/components/ui/spinner";
 import {
   fieldsQueryOptions,
   settleEntityFields,
@@ -30,6 +28,7 @@ import {
 } from "@/client/features/fields/SortableList";
 import {
   CUSTOM_GROUP,
+  EMPTY_BODY,
   EMPTY_TITLE,
   ERROR_BODY,
   ERROR_TITLE,
@@ -45,7 +44,7 @@ import type { Field } from "@/server/features/fields/services/fieldShape";
 import { archiveField, reorderFields } from "@/serverFunctions/fields";
 import type { FieldEntity } from "@/shared/crm-enums";
 
-const ROW = "flex items-center gap-2.5 border-b px-4 py-2";
+const ROW = "o-crm-field-row";
 
 function summaryOf(field: Field): string {
   const parts: string[] = [];
@@ -140,19 +139,14 @@ export function FieldsList({
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <div className="o-crm-fields-scroll">
         <DisclosureRow
           title={STANDARD_ROW}
           note={String(STANDARD_FIELDS[entity].length)}
         >
-          <ul className="border-b bg-muted/40 py-1">
+          <ul className="o-crm-fields-sub">
             {STANDARD_FIELDS[entity].map((name) => (
-              <li
-                key={name}
-                className="px-4 py-1 text-xs text-muted-foreground"
-              >
-                {name}
-              </li>
+              <li key={name}>{name}</li>
             ))}
           </ul>
         </DisclosureRow>
@@ -162,11 +156,15 @@ export function FieldsList({
         ) : null}
 
         {query.isPending ? (
-          <div className="flex flex-1 items-center justify-center py-10">
-            <Spinner />
+          <div className="o-crm-fields-loading" aria-label="Loading">
+            {[56, 72, 48].map((width) => (
+              <span key={width} className="o-crm-field-row">
+                <span className="o-ghost" style={{ width: `${width}%` }} />
+              </span>
+            ))}
           </div>
         ) : query.isError ? (
-          <div className="p-4">
+          <div className="o-crm-fields-pad">
             <QueryError
               title={ERROR_TITLE}
               error={query.error}
@@ -176,16 +174,16 @@ export function FieldsList({
             />
           </div>
         ) : live.length === 0 ? (
-          <div className="p-4">
+          <div className="o-crm-fields-pad">
             <EmptyState
-              variant="plain"
-              size="sm"
-              icon={Plus}
+              compact
+              icon={null}
               title={EMPTY_TITLE}
+              description={canManage ? EMPTY_BODY : MANAGE_HINT}
               action={
                 canManage ? (
                   <Button onClick={onNew}>
-                    <Plus data-icon="inline-start" />
+                    <PlusIcon data-icon="inline-start" />
                     {NEW_FIELD}
                   </Button>
                 ) : null
@@ -194,13 +192,9 @@ export function FieldsList({
           </div>
         ) : (
           <section aria-label={CUSTOM_GROUP}>
-            <div className="space-y-1 px-4 pt-3.5 pb-2">
-              <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                {CUSTOM_GROUP}
-              </p>
-              {canManage ? null : (
-                <p className="text-xs text-muted-foreground">{MANAGE_HINT}</p>
-              )}
+            <div className="o-crm-fields-group">
+              <h3>{CUSTOM_GROUP}</h3>
+              {canManage ? null : <p>{MANAGE_HINT}</p>}
             </div>
             {canManage ? (
               <SortableList
@@ -224,9 +218,9 @@ export function FieldsList({
       </div>
 
       {canManage && live.length > 0 ? (
-        <div className="flex shrink-0 items-center border-t p-4">
+        <div className="o-crm-fields-foot">
           <Button onClick={onNew}>
-            <Plus data-icon="inline-start" />
+            <PlusIcon data-icon="inline-start" />
             {NEW_FIELD}
           </Button>
         </div>
@@ -250,23 +244,13 @@ function FieldRow({
   const summary = summaryOf(field);
   return (
     <>
-      <button
-        type="button"
-        className="min-w-0 flex-1 text-left"
-        onClick={onEdit}
-      >
-        <span className="block truncate text-sm font-medium">
-          {field.label}
-        </span>
+      <button type="button" className="o-crm-field-main" onClick={onEdit}>
+        <span className="o-crm-field-name">{field.label}</span>
         {summary ? (
-          <span className="block truncate text-xs text-muted-foreground">
-            {summary}
-          </span>
+          <span className="o-crm-field-summary">{summary}</span>
         ) : null}
       </button>
-      <Badge variant="outline" className="w-20 shrink-0">
-        {field.typeLabel}
-      </Badge>
+      <span className="o-crm-field-type">{field.typeLabel}</span>
       {canManage ? (
         <RowActionsMenu label={`Actions for ${field.label}`}>
           <DropdownMenuItem onClick={onEdit}>Edit</DropdownMenuItem>

@@ -1,4 +1,4 @@
-import { Plus, X } from "lucide-react";
+import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "@/client/components/ui/button";
 import { Input } from "@/client/components/ui/input";
 import {
@@ -90,7 +90,7 @@ export function FieldOptionsEditor({
                     onChange(options.filter((_, at) => at !== index))
                   }
                 >
-                  <X />
+                  <XIcon />
                 </Button>
               </SortableItem>
             );
@@ -103,7 +103,7 @@ export function FieldOptionsEditor({
         disabled={full}
         onClick={() => onChange([...options, draftOption()])}
       >
-        <Plus data-icon="inline-start" />
+        <PlusIcon data-icon="inline-start" />
         {ADD_OPTION}
       </Button>
       {full ? (

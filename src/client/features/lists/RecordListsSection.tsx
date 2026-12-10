@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Plus, X } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
+import { RowActionsMenu } from "@/client/components/RowActionsMenu";
+import { ConfirmAction } from "@/client/components/optic";
 import { Button } from "@/client/components/ui/button";
 import {
   DropdownMenu,
@@ -50,10 +53,17 @@ export function RecordListsSection({ entity, recordId }: Props) {
       setListStage({ data: { ...input, ids: [recordId] } }),
     onSuccess: settle,
   });
+  // The list being left, while its confirmation is open.
+  const [leaving, setLeaving] = useState<{
+    id: string;
+    name: string;
+    staged: boolean;
+  } | null>(null);
   const remove = useMutation({
     mutationFn: (listId: string) =>
       removeFromList({ data: { listId, ids: [recordId] } }),
     onSuccess: settle,
+    onSettled: () => setLeaving(null),
   });
   if (!memberships.data?.length) return null;
 
@@ -121,20 +131,35 @@ export function RecordListsSection({ entity, recordId }: Props) {
                   </SelectContent>
                 </Select>
               ) : null}
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={`Remove from ${membership.list.name}`}
-                className="text-muted-foreground"
-                disabled={remove.isPending}
-                onClick={() => remove.mutate(membership.list.id)}
-              >
-                <X />
-              </Button>
+              <RowActionsMenu label={`Actions for ${membership.list.name}`}>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() =>
+                    setLeaving({
+                      ...membership.list,
+                      staged: membership.stages.length > 0,
+                    })
+                  }
+                >
+                  Remove from {membership.list.name}
+                </DropdownMenuItem>
+              </RowActionsMenu>
             </li>
           );
         })}
       </ul>
+      {leaving ? (
+        <ConfirmAction
+          title={`Remove from ${leaving.name}?`}
+          confirmLabel="Remove"
+          pending={remove.isPending}
+          onConfirm={() => remove.mutate(leaving.id)}
+          onClose={() => setLeaving(null)}
+        >
+          {leaving.staged ? "Its stage there goes too. " : ""}You can add it to
+          the list again.
+        </ConfirmAction>
+      ) : null}
     </SheetSection>
   );
 }
@@ -167,7 +192,7 @@ function AddToListMenu({
       <DropdownMenuTrigger
         render={<Button variant="ghost" size="xs" pending={add.isPending} />}
       >
-        <Plus data-icon="inline-start" />
+        <PlusIcon data-icon="inline-start" />
         Add to list
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="max-h-72 w-52">

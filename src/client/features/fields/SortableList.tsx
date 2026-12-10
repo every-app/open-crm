@@ -18,7 +18,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical } from "lucide-react";
+import { DotsSixVerticalIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { Button } from "@/client/components/ui/button";
 
@@ -141,7 +141,7 @@ export function SortableItem({
           if (!move(id, by)) landing.current = null;
         }}
       >
-        <GripVertical />
+        <DotsSixVerticalIcon />
       </Button>
       {children}
     </li>

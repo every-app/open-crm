@@ -1,11 +1,14 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { revalidateLogic } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { RowActionsMenu } from "@/client/components/RowActionsMenu";
 import { useAppForm } from "@/client/components/form/useAppForm";
+import { ConfirmAction } from "@/client/components/optic";
 import { Button } from "@/client/components/ui/button";
+import { DropdownMenuItem } from "@/client/components/ui/dropdown-menu";
 import { Field, FieldError, FieldLabel } from "@/client/components/ui/field";
 import {
   Select,
@@ -43,10 +46,16 @@ export function DealContacts({
   const adding = add === "contact";
   const setAdding = (open: boolean) => setAdd(open ? "contact" : undefined);
   const { detachContact, setContactRole } = mutations;
+  // Who is being taken off, while the confirmation is open.
+  const [detaching, setDetaching] = useState<{
+    id: string;
+    name: string;
+    role: string | null;
+  } | null>(null);
   const count = deal.contacts.length;
   const addButton = (
     <Button variant="ghost" size="xs" onClick={() => setAdding(true)}>
-      <Plus data-icon="inline-start" />
+      <PlusIcon data-icon="inline-start" />
       Add contact
     </Button>
   );
@@ -103,20 +112,37 @@ export function DealContacts({
                     }
                   />
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={`Take ${name} off this deal`}
-                  disabled={detachContact.isPending}
-                  onClick={() => detachContact.mutate(contact.id)}
-                >
-                  <X />
-                </Button>
+                <RowActionsMenu label={`Actions for ${name}`}>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() =>
+                      setDetaching({ id: contact.id, name, role: contact.role })
+                    }
+                  >
+                    Take off this deal
+                  </DropdownMenuItem>
+                </RowActionsMenu>
               </li>
             );
           })}
         </ul>
       )}
+      {detaching ? (
+        <ConfirmAction
+          title={`Take ${detaching.name} off this deal?`}
+          confirmLabel="Take off"
+          pending={detachContact.isPending}
+          onConfirm={() =>
+            detachContact.mutate(detaching.id, {
+              onSettled: () => setDetaching(null),
+            })
+          }
+          onClose={() => setDetaching(null)}
+        >
+          {detaching.role ? "Their role on it goes too. " : ""}You can add them
+          again.
+        </ConfirmAction>
+      ) : null}
     </SheetSection>
   );
 }

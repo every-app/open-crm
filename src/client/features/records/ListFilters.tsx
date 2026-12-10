@@ -1,4 +1,4 @@
-import { Activity } from "lucide-react";
+import { PulseIcon } from "@phosphor-icons/react";
 import { sort } from "remeda";
 import type {
   FilterOption,
@@ -44,7 +44,7 @@ export function activityFilter({
   return {
     key: "activity",
     label: "Activity",
-    icon: Activity,
+    icon: PulseIcon,
     single: true,
     bare: true,
     options: ACTIVITY_OPTIONS,

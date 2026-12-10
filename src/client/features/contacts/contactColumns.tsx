@@ -28,6 +28,7 @@ function sortableColumn(options: {
   header: string;
   value: (row: ContactRow) => string | null;
   width: number;
+  rank?: 1 | 2 | 3;
   cell?: (row: ContactRow) => ReactNode;
   className?: string;
 }): ColumnDef<ContactRow> {
@@ -41,6 +42,7 @@ function sortableColumn(options: {
     meta: {
       label: options.header,
       width: options.width,
+      rank: options.rank,
       cellClassName: options.className,
     },
     cell: ({ row }) => {
@@ -74,7 +76,7 @@ export function contactColumns({
       enableSorting: true,
       enableHiding: false,
       header: ({ column }) => <SortableHeader column={column} label="Name" />,
-      meta: { label: "Name", width: 160 },
+      meta: { label: "Name", width: 200 },
       cell: ({ row }) => {
         const contact = row.original;
         const name = fullName(contact);
@@ -99,20 +101,23 @@ export function contactColumns({
       id: "title",
       header: "Title",
       value: (row) => row.title,
-      width: 136,
+      width: 160,
+      rank: 3,
     }),
     sortableColumn({
       id: "email",
       header: "Email",
       value: (row) => row.email,
-      width: 160,
+      width: 208,
+      rank: 2,
       className: "text-muted-foreground",
     }),
     sortableColumn({
       id: "company",
       header: "Company",
       value: (row) => row.company?.name ?? null,
-      width: 136,
+      width: 176,
+      rank: 1,
       cell: ({ company }) =>
         company ? (
           <span className="flex min-w-0 items-center gap-2">
@@ -127,13 +132,14 @@ export function contactColumns({
           </span>
         ) : null,
     }),
-    ownerColumn(112),
+    ownerColumn(128),
     dateColumn({
       id: "lastActivity",
       header: "Last activity",
       value: (row) => row.lastActivityAt,
       sortable: true,
       width: 112,
+      rank: 2,
     }),
     ...recordDateColumns<ContactRow>(archived),
   ];

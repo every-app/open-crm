@@ -1,6 +1,11 @@
 import { useState } from "react";
-import { Archive, MoreHorizontal, Trash2, Undo2 } from "lucide-react";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
+import { ConfirmAction } from "@/client/components/optic";
+import {
+  ArchiveIcon,
+  DotsThreeIcon,
+  TrashIcon,
+  ArrowCounterClockwiseIcon,
+} from "@phosphor-icons/react";
 import { Button } from "@/client/components/ui/button";
 import {
   DropdownMenu,
@@ -49,13 +54,13 @@ export function RecordActionsMenu({
             />
           }
         >
-          {pending ? null : <MoreHorizontal />}
+          {pending ? null : <DotsThreeIcon />}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
           {archived ? (
             <>
               <DropdownMenuItem onClick={onRestore}>
-                <Undo2 />
+                <ArrowCounterClockwiseIcon />
                 Restore
               </DropdownMenuItem>
               {canPurge ? (
@@ -63,24 +68,23 @@ export function RecordActionsMenu({
                   variant="destructive"
                   onClick={() => setConfirming(true)}
                 >
-                  <Trash2 />
+                  <TrashIcon />
                   Delete forever
                 </DropdownMenuItem>
               ) : null}
             </>
           ) : (
             <DropdownMenuItem onClick={onArchive}>
-              <Archive />
+              <ArchiveIcon />
               Archive
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
       {confirming ? (
-        <ConfirmDialog
+        <ConfirmAction
           title={`Delete ${name} forever?`}
           confirmLabel="Delete forever"
-          destructive
           onConfirm={() => {
             setConfirming(false);
             onPurge();
@@ -88,7 +92,7 @@ export function RecordActionsMenu({
           onClose={() => setConfirming(false)}
         >
           {consequence}
-        </ConfirmDialog>
+        </ConfirmAction>
       ) : null}
     </>
   );

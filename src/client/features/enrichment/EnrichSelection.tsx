@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Sparkles } from "lucide-react";
+import { SparkleIcon } from "@phosphor-icons/react";
 import { chunk } from "remeda";
 import { toast } from "sonner";
 import { DropdownMenuItem } from "@/client/components/ui/dropdown-menu";
@@ -124,7 +124,7 @@ export function EnrichMenuItem({
   const provider = data?.active[kind];
   return (
     <DropdownMenuItem onClick={onClick}>
-      <Sparkles />
+      <SparkleIcon />
       {provider
         ? `Enrich with ${ENRICHMENT_PROVIDER_NAMES[provider]}`
         : "Enrich"}

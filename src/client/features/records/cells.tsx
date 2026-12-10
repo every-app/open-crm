@@ -195,6 +195,7 @@ export function textColumn<TRow>(options: {
   header: string;
   value: (row: TRow) => string | null;
   width: number;
+  rank?: 1 | 2 | 3;
   className?: string;
   sortable?: boolean;
 }): ColumnDef<TRow> {
@@ -212,6 +213,7 @@ export function textColumn<TRow>(options: {
     meta: {
       label: options.header,
       width: options.width,
+      rank: options.rank,
       cellClassName: options.className,
     },
     cell: ({ row }) => {
@@ -233,7 +235,7 @@ export function ownerColumn<TRow extends { owner: Owner | null }>(
     accessorFn: (row) => row.owner?.name ?? null,
     enableSorting: true,
     header: ({ column }) => <SortableHeader column={column} label="Owner" />,
-    meta: { label: "Owner", width },
+    meta: { label: "Owner", width, fixed: true },
     cell: ({ row }) => <OwnerCell owner={row.original.owner} />,
   };
 }
@@ -244,6 +246,7 @@ export function countColumn<TRow>(options: {
   header: string;
   value: (row: TRow) => number;
   width: number;
+  rank?: 1 | 2 | 3;
 }): ColumnDef<TRow> {
   return {
     id: options.id,
@@ -256,6 +259,8 @@ export function countColumn<TRow>(options: {
     meta: {
       label: options.header,
       width: options.width,
+      fixed: true,
+      rank: options.rank,
       headerClassName: "text-right",
       cellClassName: "text-right",
     },
@@ -274,6 +279,7 @@ export function dateColumn<TRow>(options: {
   value: (row: TRow) => string | null;
   sortable?: boolean;
   width: number;
+  rank?: 1 | 2 | 3;
 }): ColumnDef<TRow> {
   return {
     id: options.id,
@@ -285,11 +291,13 @@ export function dateColumn<TRow>(options: {
       options.sortable ? (
         <SortableHeader column={column} label={options.header} align="right" />
       ) : (
-        <span className="flex justify-end">{options.header}</span>
+        <span className="o-th o-static o-num">{options.header}</span>
       ),
     meta: {
       label: options.label ?? options.header,
       width: options.width,
+      fixed: true,
+      rank: options.rank,
       cellClassName: "text-right whitespace-nowrap text-muted-foreground",
     },
     cell: ({ row }) => {
@@ -321,6 +329,8 @@ export function recordDateColumns<
             value: (row) => row.archivedAt,
             sortable: true,
             width: 112,
+            // The point of the archived view.
+            rank: 1,
           }),
         ]
       : []),

@@ -1,14 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ConfirmAction } from "@/client/components/optic";
 import { revalidateLogic } from "@tanstack/react-form";
 import { toast } from "sonner";
 import { useId, useState } from "react";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { QueryError } from "@/client/components/QueryState";
 import { SettingsRow } from "@/client/components/SettingsSection";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { FieldError } from "@/client/components/ui/field";
 import { Input } from "@/client/components/ui/input";
-import { Skeleton } from "@/client/components/ui/skeleton";
 import {
   archiveRetentionQueryOptions,
   useCanManageWorkspace,
@@ -38,7 +37,7 @@ export function ArchiveRetentionRow() {
             variant="inline"
           />
         ) : (
-          <Skeleton className="h-10 w-40" />
+          <span className="o-ghost" style={{ width: 160 }} />
         )}
       </SettingsRow>
     );
@@ -99,7 +98,7 @@ function RetentionForm({ days }: { days: number }) {
                 <Input
                   id={id}
                   name={field.name}
-                  className="w-20"
+                  className="o-crm-days"
                   type="number"
                   inputMode="numeric"
                   min={1}
@@ -110,7 +109,7 @@ function RetentionForm({ days }: { days: number }) {
                   aria-invalid={error ? true : undefined}
                   aria-describedby={`${id}-description${error ? ` ${id}-error` : ""}`}
                 />
-                <span className="text-sm text-muted-foreground">days</span>
+                <span className="o-ws-muted">days</span>
                 {canManage ? (
                   <form.SubmitButton
                     variant="outline"
@@ -125,10 +124,9 @@ function RetentionForm({ days }: { days: number }) {
         </form.AppField>
       </form.Form>
       {confirmDays !== null ? (
-        <ConfirmDialog
+        <ConfirmAction
           title={`Delete archived records after ${confirmDays} days?`}
           confirmLabel="Shorten retention"
-          destructive
           pending={mutation.isPending}
           onClose={() => setConfirmDays(null)}
           onConfirm={() => mutation.mutate(confirmDays)}
@@ -136,7 +134,7 @@ function RetentionForm({ days }: { days: number }) {
           Archived records older than {confirmDays} days will be permanently
           deleted at the next cleanup, including a deleted company's deals and
           history.
-        </ConfirmDialog>
+        </ConfirmAction>
       ) : null}
     </form.AppForm>
   );

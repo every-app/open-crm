@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { UserRound } from "lucide-react";
+import { UserIcon } from "@phosphor-icons/react";
 import type { ListFilter } from "@/client/components/table/FiltersMenu";
 import { membersQueryOptions } from "@/client/features/members/memberQueries";
 import { InlineSelectField } from "@/client/features/records/InlineField";
@@ -65,7 +65,7 @@ export function useOwnerFilter(
   return {
     key: "owner",
     label: "Owner",
-    icon: UserRound,
+    icon: UserIcon,
     options,
     value,
     onChange,

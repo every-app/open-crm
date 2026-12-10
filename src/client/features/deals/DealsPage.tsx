@@ -2,10 +2,19 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import type { SortingState } from "@tanstack/react-table";
-import { CircleDollarSign, Plus, Upload } from "lucide-react";
+import {
+  CurrencyCircleDollarIcon,
+  PlusIcon,
+  UploadSimpleIcon,
+} from "@phosphor-icons/react";
 import { findLast } from "remeda";
 import { EmptyState } from "@/client/components/EmptyState";
-import { PageHeader } from "@/client/components/PageHeader";
+import {
+  PageFrame,
+  PageHead,
+  Panel,
+  SelectionDock,
+} from "@/client/components/optic";
 import { QueryError } from "@/client/components/QueryState";
 import {
   DataTable,
@@ -41,6 +50,7 @@ import { RecordListToolbar } from "@/client/features/records/RecordListToolbar";
 import {
   clearedFilters,
   columnVisibility,
+  isFirstRun,
   isListFiltered,
   searchFromSavedView,
   useListSelection,
@@ -78,30 +88,28 @@ export function DealsPage() {
 
 function DealsOff({ canManage }: { canManage: boolean }) {
   return (
-    <div className="px-4 py-4 md:px-6 md:py-6">
-      <div className="mx-auto w-full max-w-7xl">
-        <EmptyState
-          variant="card"
-          icon={CircleDollarSign}
-          title="Deals are off"
-          description={
-            canManage
-              ? "Turn them on in Settings to track sales with amounts, close dates and a pipeline. Deals made before are kept."
-              : "Ask an owner or admin to turn them on."
-          }
-          action={
-            canManage ? (
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<Link to="/settings" />}
-              >
-                Open Settings
-              </Button>
-            ) : undefined
-          }
-        />
-      </div>
+    <div className="o-crm-page">
+      <PageFrame head={<PageHead title="Deals" />}>
+        <Panel>
+          <EmptyState
+            size="page"
+            icon={CurrencyCircleDollarIcon}
+            title="Deals are off"
+            description={
+              canManage
+                ? "Turn them on in Settings to track sales with amounts, close dates and a pipeline. Deals made before are kept."
+                : "Ask an owner or admin to turn them on."
+            }
+            action={
+              canManage ? (
+                <Button nativeButton={false} render={<Link to="/settings" />}>
+                  Open Settings
+                </Button>
+              ) : undefined
+            }
+          />
+        </Panel>
+      </PageFrame>
     </div>
   );
 }
@@ -170,43 +178,62 @@ function DealsList() {
 
   const newDeal = (
     <Button onClick={() => setCreating(true)}>
-      <Plus data-icon="inline-start" />
+      <PlusIcon data-icon="inline-start" />
       New deal
     </Button>
   );
   const importCsv = (
     <Button variant="outline" onClick={() => setImporting(true)}>
-      <Upload data-icon="inline-start" />
+      <UploadSimpleIcon data-icon="inline-start" />
       Import CSV
     </Button>
   );
+  const firstRun = isFirstRun(query.data?.total, search, DEAL_FILTER_KEYS);
 
   return (
-    <div className="flex h-full flex-col overflow-auto px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
-      {/* The rows scroll inside the table's card, under its header. */}
-      <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-4">
-        <PageHeader
-          title={input.archived ? "Archived deals" : "Deals"}
-          actions={
-            <>
-              <CsvMenu
-                entity="DEAL"
-                columns={DEAL_EXPORT}
-                fetchPage={(page, pageSize) =>
-                  listDeals({ data: { ...input, page, pageSize } })
-                }
-                onImport={() => setImporting(true)}
-              />
-              {newDeal}
-            </>
-          }
-        />
+    <div className="o-crm-page">
+      <PageFrame
+        head={
+          <PageHead
+            title={input.archived ? "Archived deals" : "Deals"}
+            actions={
+              <>
+                <CsvMenu
+                  entity="DEAL"
+                  columns={DEAL_EXPORT}
+                  fetchPage={(page, pageSize) =>
+                    listDeals({ data: { ...input, page, pageSize } })
+                  }
+                  onImport={() => setImporting(true)}
+                />
+                {firstRun ? null : newDeal}
+              </>
+            }
+          />
+        }
+        dock={
+          <SelectionDock
+            count={selection.selectedIds.length}
+            total={query.data?.rows.length ?? 0}
+            onClear={selection.clear}
+          >
+            <DealBulkActions
+              ids={selection.selectedIds}
+              archived={input.archived}
+              canPurge={canPurge}
+              onDone={selection.clear}
+            />
+          </SelectionDock>
+        }
+      >
         <DataTable
           table={table}
+          columnsChosen={search.hide !== undefined}
+          label="Deals"
           isLoading={query.isPending}
           isFiltered={isListFiltered(search, DEAL_FILTER_KEYS)}
           onClearFilters={() => setSearch(clearedFilters(DEAL_FILTER_KEYS))}
-          filteredTitle="No matches"
+          filteredTitle="No deals match"
           error={
             query.isError ? (
               <QueryError
@@ -220,24 +247,29 @@ function DealsList() {
           empty={
             input.archived
               ? {
-                  icon: CircleDollarSign,
-                  media: "icon",
+                  icon: CurrencyCircleDollarIcon,
                   title: "No archived deals",
+                  description:
+                    "Deals you archive wait here until you restore them.",
                 }
               : {
-                  icon: CircleDollarSign,
-                  media: "icon",
-                  title: "No deals",
+                  icon: CurrencyCircleDollarIcon,
+                  size: "page",
+                  title: "No deals yet",
+                  description:
+                    "Add a deal for a company, with its amount and close date, or import a CSV.",
                   action: (
-                    <div className="flex flex-wrap justify-center gap-2">
+                    <>
                       {newDeal}
                       {importCsv}
-                    </div>
+                    </>
                   ),
                 }
           }
           toolbar={
             <RecordListToolbar
+              title="Deals"
+              count={query.data?.total}
               entity="DEAL"
               table={table}
               search={search}
@@ -252,18 +284,6 @@ function DealsList() {
               facetCounts={query.data?.facetCounts}
               filters={filters}
               filterKeys={DEAL_FILTER_KEYS}
-              selection={{
-                count: selection.selectedIds.length,
-                onClear: selection.clear,
-                actions: (
-                  <DealBulkActions
-                    ids={selection.selectedIds}
-                    archived={input.archived}
-                    canPurge={canPurge}
-                    onDone={selection.clear}
-                  />
-                ),
-              }}
             />
           }
           footer={
@@ -271,6 +291,7 @@ function DealsList() {
               page={input.page}
               pageSize={input.pageSize}
               totalCount={query.data?.total ?? null}
+              noun={{ one: "deal", many: "deals" }}
               isLoading={query.isPlaceholderData}
               // Prev and next are links, each page a step the browser's
               // Back returns to; a page put back in range replaces its own.
@@ -287,10 +308,9 @@ function DealsList() {
           onRowHover={(row) =>
             prefetchRecord({ kind: "deal", id: row.original.id })
           }
-          scrollClassName="min-h-0 flex-1"
           activeRowId={findLast(stack, (ref) => ref.kind === "deal")?.id}
         />
-      </div>
+      </PageFrame>
 
       {importing ? (
         <ImportDialog entity="DEAL" onClose={() => setImporting(false)} />
@@ -320,7 +340,7 @@ function PipelineSummary({
   if (openValue === null && unconverted.count === 0) return null;
   return (
     <span>
-      <span className="text-foreground">
+      <span className="o-crm-foot-strong">
         {formatAmount(openValue ?? 0, reportingCurrency)}
       </span>{" "}
       open pipeline

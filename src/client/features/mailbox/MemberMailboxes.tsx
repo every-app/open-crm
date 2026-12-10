@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { ConfirmAction } from "@/client/components/optic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { QueryError } from "@/client/components/QueryState";
 import { RowActionsMenu } from "@/client/components/RowActionsMenu";
 import { SettingsCard, SettingsRow } from "@/client/components/SettingsSection";
@@ -81,9 +81,7 @@ export function MemberMailboxes() {
 
   return (
     <>
-      <h3 className="pt-3 text-sm font-medium text-muted-foreground">
-        Members' mailboxes
-      </h3>
+      <h3 className="o-crm-ws-sub">Members' mailboxes</h3>
       <SettingsCard>
         {query.data.map((entry) => {
           const Logo = PROVIDER_LOGOS[entry.provider];
@@ -92,8 +90,8 @@ export function MemberMailboxes() {
             <SettingsRow
               key={`${entry.userId}-${entry.provider}`}
               label={
-                <span className="flex items-center gap-2.5">
-                  <Logo className="size-4 shrink-0" />
+                <span className="o-crm-ws-logo-label">
+                  <Logo aria-hidden />
                   {entry.name}
                 </span>
               }
@@ -121,7 +119,7 @@ export function MemberMailboxes() {
       </SettingsCard>
 
       {confirming ? (
-        <ConfirmDialog
+        <ConfirmAction
           title={
             confirming.action === "purge"
               ? `Delete ${confirming.entry.name}'s synced data?`
@@ -132,7 +130,6 @@ export function MemberMailboxes() {
               ? "Delete"
               : COPY[confirming.entry.provider].revokeAction
           }
-          destructive
           pending={pending}
           onConfirm={() =>
             confirming.action === "purge"
@@ -144,7 +141,7 @@ export function MemberMailboxes() {
           {confirming.action === "purge"
             ? "Nothing deleted here comes back."
             : null}
-        </ConfirmDialog>
+        </ConfirmAction>
       ) : null}
     </>
   );

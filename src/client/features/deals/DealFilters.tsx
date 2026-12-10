@@ -1,4 +1,8 @@
-import { CalendarClock, CircleDot, Milestone } from "lucide-react";
+import {
+  CalendarDotsIcon,
+  CircleDashedIcon,
+  FlagIcon,
+} from "@phosphor-icons/react";
 import {
   countsFor,
   type ListFilter,
@@ -46,7 +50,7 @@ export function dealFilters(
     {
       key: "status",
       label: "Status",
-      icon: CircleDot,
+      icon: CircleDashedIcon,
       single: true,
       options: STATUS_OPTIONS,
       counts: countsFor(facetCounts, "status"),
@@ -60,7 +64,7 @@ export function dealFilters(
     {
       key: "stage",
       label: "Stage",
-      icon: Milestone,
+      icon: FlagIcon,
       options: STAGE_OPTIONS,
       counts: countsFor(facetCounts, "stage"),
       value: search.stage ?? [],
@@ -79,7 +83,7 @@ export function dealFilters(
     {
       key: "closing",
       label: "Closing",
-      icon: CalendarClock,
+      icon: CalendarDotsIcon,
       options: CLOSING_OPTIONS,
       counts: countsFor(facetCounts, "closing"),
       value: search.closing ?? [],

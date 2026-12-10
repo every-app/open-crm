@@ -1,9 +1,6 @@
-import { BackButton } from "@/client/components/PageHeader";
-import {
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/client/components/ui/sheet";
+import { ArrowLeftIcon, XIcon } from "@phosphor-icons/react";
+import { SheetDescription, SheetTitle } from "@/client/components/ui/sheet";
+import { useSetAppSearch } from "@/client/features/records/recordStack";
 import { SHEET_TITLE } from "@/client/features/fields/fieldsCopy";
 import type { Field } from "@/server/features/fields/services/fieldShape";
 import type { FieldEntity } from "@/shared/crm-enums";
@@ -28,17 +25,27 @@ export function FieldHeader({
 }) {
   const noun = ENTITY_NOUNS[entity];
   return (
-    <SheetHeader className="border-b">
-      <BackButton className="mb-1 self-start" onClick={onBack}>
-        {SHEET_TITLE}
-      </BackButton>
-      <SheetTitle>{title}</SheetTitle>
-      <SheetDescription>
-        {coverage
-          ? `${noun.title} · ${coverage.filled} of ${coverage.total} filled`
-          : noun.title}
-      </SheetDescription>
-    </SheetHeader>
+    <header className="o-crm-sheet-head">
+      <button
+        type="button"
+        className="o-btn o-btn-quiet o-sm o-icon-btn o-crm-sheet-back"
+        aria-label={`Back to ${SHEET_TITLE}`}
+        onClick={onBack}
+      >
+        <ArrowLeftIcon aria-hidden />
+      </button>
+      <div className="o-crm-sheet-id">
+        <SheetTitle className="o-crm-sheet-title">{title}</SheetTitle>
+        <SheetDescription className="o-crm-sheet-desc">
+          {coverage
+            ? `${noun.title} · ${coverage.filled} of ${coverage.total} filled`
+            : noun.title}
+        </SheetDescription>
+      </div>
+      <div className="o-crm-sheet-actions">
+        <CloseFieldsSheet />
+      </div>
+    </header>
   );
 }
 
@@ -53,13 +60,30 @@ export function Coverage({
   const noun = ENTITY_NOUNS[field.entity];
   const left = coverage.total - coverage.filled;
   return (
-    <div className="rounded-lg bg-muted p-3">
-      <p className="text-sm font-medium">
+    <div className="o-crm-coverage">
+      <p className="o-crm-strong">
         Filled on {coverage.filled} of {coverage.total} {noun.many}
       </p>
-      <p className="text-xs text-muted-foreground">
+      <p className="o-crm-import-muted">
         {left > 0 ? `${left} still to go` : "Filled on every one"}
       </p>
     </div>
+  );
+}
+
+/** Closes the fields sheet, from its own header or a field's. */
+export function CloseFieldsSheet() {
+  const setSearch = useSetAppSearch();
+  return (
+    <button
+      type="button"
+      className="o-btn o-btn-quiet o-sm o-icon-btn"
+      aria-label="Close"
+      onClick={() =>
+        setSearch({ manageFields: undefined, manageField: undefined })
+      }
+    >
+      <XIcon aria-hidden />
+    </button>
   );
 }

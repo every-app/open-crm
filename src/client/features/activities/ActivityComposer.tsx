@@ -6,10 +6,7 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@/client/components/ui/input-group";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@/client/components/ui/toggle-group";
+import { Seg } from "@/client/components/optic";
 import { useCreateActivity } from "@/client/features/activities/activityQueries";
 import {
   ACTIVITY_PRESENTATION,
@@ -80,7 +77,7 @@ export function ActivityComposer({ record }: { record: RecordRef }) {
   return (
     <form.AppForm>
       <form.Form>
-        <InputGroup>
+        <InputGroup className="o-crm-composer">
           <form.Field name="text">
             {(field) => (
               <InputGroupTextarea
@@ -89,7 +86,6 @@ export function ActivityComposer({ record }: { record: RecordRef }) {
                 onBlur={field.handleBlur}
                 placeholder={PLACEHOLDER[type]}
                 aria-label="What happened"
-                className="min-h-16"
                 onKeyDown={(event) => {
                   if (isEnter(event) && (event.metaKey || event.ctrlKey)) {
                     event.preventDefault();
@@ -104,37 +100,34 @@ export function ActivityComposer({ record }: { record: RecordRef }) {
               />
             )}
           </form.Field>
-          <InputGroupAddon
-            align="block-end"
-            className="flex-wrap gap-2 border-t"
-          >
+          <InputGroupAddon align="block-end" className="o-crm-composer-foot">
             <form.Field name="type">
               {(field) => (
-                <ToggleGroup
-                  size="sm"
-                  spacing={0}
-                  value={[field.state.value]}
-                  onValueChange={(next) => {
-                    const [picked] = next;
-                    if (isComposableType(picked)) field.handleChange(picked);
-                  }}
-                  aria-label="What to log"
-                >
-                  {COMPOSABLE_TYPES.map((option) => {
-                    const { label, icon: Icon } = ACTIVITY_PRESENTATION[option];
-                    return (
-                      <ToggleGroupItem
-                        key={option}
-                        value={option}
-                        aria-label={label}
-                        className="aria-pressed:bg-primary/15 aria-pressed:text-primary"
-                      >
-                        <Icon />
-                        <span className="max-sm:sr-only">{label}</span>
-                      </ToggleGroupItem>
-                    );
-                  })}
-                </ToggleGroup>
+                // The addon focuses the text on a click anywhere else.
+                // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- only stops the addon's click
+                <span onClick={(event) => event.stopPropagation()}>
+                  <Seg<ComposableType>
+                    size="sm"
+                    label="What to log"
+                    value={field.state.value}
+                    onChange={(picked) => {
+                      if (isComposableType(picked)) field.handleChange(picked);
+                    }}
+                    options={COMPOSABLE_TYPES.map((option) => {
+                      const { label, icon: Icon } =
+                        ACTIVITY_PRESENTATION[option];
+                      return {
+                        value: option,
+                        label: (
+                          <span className="o-crm-seg-label" title={label}>
+                            <Icon aria-hidden />
+                            <span className="o-crm-seg-text">{label}</span>
+                          </span>
+                        ),
+                      };
+                    })}
+                  />
+                </span>
               )}
             </form.Field>
             {isTask ? (
@@ -147,15 +140,15 @@ export function ActivityComposer({ record }: { record: RecordRef }) {
                     onChange={(event) => field.handleChange(event.target.value)}
                     // The addon focuses the text on a click anywhere else.
                     onClick={(event) => event.stopPropagation()}
-                    className="h-7 rounded-md border border-input bg-transparent px-2 text-xs text-foreground"
+                    className="o-input o-crm-composer-date"
                   />
                 )}
               </form.Field>
             ) : null}
             {text.trim() ? (
-              <div className="ml-auto flex items-center gap-2">
+              <div className="o-crm-composer-send">
                 {tooLong ? (
-                  <span className="text-xs text-destructive">
+                  <span className="o-crm-composer-error">
                     {`At most ${textMax(type).toLocaleString("en-US")} characters.`}
                   </span>
                 ) : null}

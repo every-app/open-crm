@@ -162,6 +162,24 @@ export const ACTIVITY_OPTIONS: { value: ActivityWindow; label: string }[] = [
 export const SHARED_FILTER_KEYS = ["q", "owner", "fields"] as const;
 
 /** Whether any of `keys` (a list's filter params) narrows the list. */
+/**
+ * Nothing exists yet: no rows, and no list, archive or filter narrowing them.
+ * The page then shows its first-run message, which carries New, so the page
+ * head drops its own (one primary per view).
+ */
+export function isFirstRun(
+  total: number | undefined,
+  search: Record<string, unknown>,
+  filterKeys: readonly string[],
+): boolean {
+  return (
+    total === 0 &&
+    !search.list &&
+    !search.archived &&
+    !isListFiltered(search, filterKeys)
+  );
+}
+
 export function isListFiltered(
   search: Record<string, unknown>,
   keys: readonly string[],

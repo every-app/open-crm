@@ -1,5 +1,5 @@
 import type { Table } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronDown } from "lucide-react";
+import { ArrowsDownUpIcon, CaretDownIcon } from "@phosphor-icons/react";
 import { columnLabel } from "@/client/components/table/ColumnsMenu";
 import { Button } from "@/client/components/ui/button";
 import {
@@ -34,9 +34,12 @@ export function SortMenu<TData>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-        <ArrowUpDown data-icon="inline-start" />
+        <ArrowsDownUpIcon data-icon="inline-start" />
         <span className={showLabel ? undefined : "max-sm:sr-only"}>Sort</span>
-        <ChevronDown data-icon="inline-end" className="text-muted-foreground" />
+        <CaretDownIcon
+          data-icon="inline-end"
+          className="text-muted-foreground"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-48">
         <DropdownMenuRadioGroup

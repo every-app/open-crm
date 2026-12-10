@@ -1,9 +1,9 @@
 import { useState } from "react";
+import { ConfirmAction } from "@/client/components/optic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Button } from "@/client/components/ui/button";
 import { FieldDescription, FieldTitle } from "@/client/components/ui/field";
@@ -201,8 +201,8 @@ export function FieldEditor({
       />
 
       <form.AppForm>
-        <form.Form className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-6 overflow-y-auto p-4">
+        <form.Form className="o-crm-fields-form">
+          <div className="o-crm-fields-body">
             <form.AppField name="label">
               {(input) => (
                 <input.TextField
@@ -244,10 +244,8 @@ export function FieldEditor({
                 ) : null
               }
             </form.Subscribe>
-            <details className="space-y-4 border-t border-border pt-4">
-              <summary className="cursor-pointer text-sm font-medium">
-                Advanced
-              </summary>
+            <details className="o-crm-fields-more">
+              <summary>Advanced</summary>
               <div className="space-y-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <FieldTitle>{KEY_LABEL}</FieldTitle>
@@ -278,7 +276,7 @@ export function FieldEditor({
             ) : null}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 border-t p-4">
+          <div className="o-crm-fields-foot">
             <form.SubmitButton>{field ? SAVE : CREATE_FIELD}</form.SubmitButton>
             {field ? (
               <Button variant="outline" onClick={() => setArchiving(true)}>
@@ -294,10 +292,9 @@ export function FieldEditor({
       </form.AppForm>
 
       {field && archiving ? (
-        <ConfirmDialog
+        <ConfirmAction
           title={`Archive ${field.label}?`}
           confirmLabel="Archive field"
-          destructive
           pending={archive.isPending}
           onConfirm={() => archive.mutate(field.id)}
           onClose={() => setArchiving(false)}
@@ -305,7 +302,7 @@ export function FieldEditor({
           {coverage.data
             ? `Its ${coverage.data.values} ${coverage.data.values === 1 ? "value is" : "values are"} kept.`
             : "Its values are kept."}
-        </ConfirmDialog>
+        </ConfirmAction>
       ) : null}
     </>
   );

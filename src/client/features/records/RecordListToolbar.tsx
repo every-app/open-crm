@@ -1,6 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { Table } from "@tanstack/react-table";
-import { Search, Archive, SlidersHorizontal } from "lucide-react";
+import {
+  MagnifyingGlassIcon,
+  ArchiveIcon,
+  SlidersHorizontalIcon,
+} from "@phosphor-icons/react";
 import { useIsMobile } from "@/client/hooks/use-mobile";
 import {
   Sheet,
@@ -11,18 +15,12 @@ import {
 } from "@/client/components/ui/sheet";
 import { ColumnsMenu } from "@/client/components/table/ColumnsMenu";
 import {
-  FilterTokens,
   FiltersMenu,
   countsFor,
   type ListFilter,
 } from "@/client/components/table/FiltersMenu";
 import { SortMenu } from "@/client/components/table/SortMenu";
 import { Button } from "@/client/components/ui/button";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/client/components/ui/input-group";
 import { useDebouncedDraft } from "@/client/hooks/useDebouncedDraft";
 import { useFieldFilters } from "@/client/features/fields/FieldFilterControls";
 import { useOpenFieldsSheet } from "@/client/features/fields/FieldsSheetButton";
@@ -38,14 +36,13 @@ import type { FieldEntity } from "@/shared/crm-enums";
 import type { SavedViewFilters } from "@/types/schemas/saved-views";
 import type { FacetCounts } from "@/types/schemas/records";
 
-// Above a record list's rows: search and the Filters menu (archive, owner,
-// the list's own filters,
-// then its custom fields'), and the saved views, sort and columns on the
-// right; under it, while any filter is set, a token for each. Every change
-// goes to the URL and takes the list back to its first page. The filters
-// offer the values the list's search finds records for, with how many
-// (`facetCounts`). While rows are selected, their count, the list's Actions
-// menu and Clear take the place of the toolbar and its tokens.
+// The head of a record list's panel: search and the Filter menu (archive,
+// owner, the list's own filters, then its custom fields'), and the saved
+// views, sort and columns on the right; under it, while any filter is set, a
+// chip for each. Every change goes to the URL and takes the list back to its
+// first page. The filters offer the values the list's search finds records
+// for, with how many (`facetCounts`). Selected rows' actions live in the
+// page's SelectionDock.
 
 const trim = (value: string) => value.trim();
 
@@ -61,11 +58,9 @@ function ListSearchInput({
   // Typing stays local and reaches the URL after a pause.
   const [draft, setDraft] = useDebouncedDraft(value, onCommit, trim);
   return (
-    <InputGroup className="h-7 w-full sm:w-80">
-      <InputGroupAddon>
-        <Search />
-      </InputGroupAddon>
-      <InputGroupInput
+    <label className="o-field o-crm-search">
+      <MagnifyingGlassIcon aria-hidden />
+      <input
         type="search"
         aria-label={placeholder}
         placeholder={placeholder}
@@ -73,11 +68,13 @@ function ListSearchInput({
         autoComplete="off"
         onChange={(event) => setDraft(event.target.value)}
       />
-    </InputGroup>
+    </label>
   );
 }
 
 export function RecordListToolbar<TData>({
+  title,
+  count,
   entity,
   table,
   search,
@@ -87,8 +84,11 @@ export function RecordListToolbar<TData>({
   facetCounts,
   filters,
   filterKeys,
-  selection,
 }: {
+  /** The panel's title: what the rows are. */
+  title: string;
+  /** How many records the search and filters find; undefined while loading. */
+  count: number | undefined;
   /** Whose custom fields the filters and the fields sheet offer. */
   entity: FieldEntity;
   table: Table<TData>;
@@ -104,8 +104,6 @@ export function RecordListToolbar<TData>({
   filters: ListFilter[];
   /** The URL params the list filters by, its search included. */
   filterKeys: readonly string[];
-  /** The selected rows: how many, the list's Actions menu, and Clear. */
-  selection: { count: number; actions: ReactNode; onClear: () => void };
 }) {
   const mobile = useIsMobile();
   const openFieldsSheet = useOpenFieldsSheet();
@@ -131,7 +129,7 @@ export function RecordListToolbar<TData>({
   const archive: ListFilter = {
     key: "archived",
     label: "Archived records",
-    icon: Archive,
+    icon: ArchiveIcon,
     bare: true,
     single: true,
     options: [{ value: "archived", label: "Archived records" }],
@@ -152,7 +150,6 @@ export function RecordListToolbar<TData>({
       ...clearedFilters(filterKeys.filter((key) => !kept.includes(key))),
       archived: undefined,
     });
-  const selecting = selection.count > 0;
   // The saved view last applied or saved here: the one Views offers to update.
   const [lastViewId, setLastViewId] = useState<string>();
   const views = (
@@ -167,73 +164,51 @@ export function RecordListToolbar<TData>({
   );
 
   return (
-    <>
-      <div className="relative border-b border-border">
-        {/* Under a selection the toolbar stays mounted and keeps its
-            height, so the rows don't move under the pointer. */}
-        <div className={selecting ? "invisible" : undefined}>
-          <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-            <ListSearchInput
-              value={search.q ?? ""}
-              placeholder={placeholder}
-              onCommit={(q) =>
-                onSearchChange({ q: q || undefined, page: undefined })
-              }
-            />
-            <FiltersMenu filters={all} onClear={clearFilters} />
-            <div className="ml-auto flex items-center gap-2">
-              {mobile ? (
-                <Sheet>
-                  <SheetTrigger render={<Button variant="outline" size="sm" />}>
-                    <SlidersHorizontal data-icon="inline-start" />
-                    View options
-                  </SheetTrigger>
-                  <SheetContent className="w-full sm:max-w-sm">
-                    <SheetHeader>
-                      <SheetTitle>View options</SheetTitle>
-                    </SheetHeader>
-                    <div className="flex flex-wrap gap-3 px-4">
-                      {views}
-                      <SortMenu table={table} showLabel />
-                      <ColumnsMenu
-                        table={table}
-                        onEditFields={() => openFieldsSheet(entity)}
-                        showLabel
-                      />
-                    </div>
-                  </SheetContent>
-                </Sheet>
-              ) : (
-                <>
-                  {views}
-                  <SortMenu table={table} />
-                  <ColumnsMenu
-                    table={table}
-                    onEditFields={() => openFieldsSheet(entity)}
-                  />
-                </>
-              )}
+    <header className="o-res-head o-crm-toolbar">
+      <h2 className="o-panel-title">
+        {title}
+        {count === undefined ? null : (
+          <span className="o-count">{count.toLocaleString()}</span>
+        )}
+      </h2>
+      <ListSearchInput
+        value={search.q ?? ""}
+        placeholder={placeholder}
+        onCommit={(q) => onSearchChange({ q: q || undefined, page: undefined })}
+      />
+      <FiltersMenu filters={all} onClear={clearFilters} />
+      <span className="o-grow" />
+      {mobile ? (
+        <Sheet>
+          <SheetTrigger render={<Button variant="outline" size="sm" />}>
+            <SlidersHorizontalIcon aria-hidden />
+            View options
+          </SheetTrigger>
+          <SheetContent className="w-full sm:max-w-sm">
+            <SheetHeader>
+              <SheetTitle>View options</SheetTitle>
+            </SheetHeader>
+            <div className="flex flex-wrap gap-2 px-4">
+              {views}
+              <SortMenu table={table} showLabel />
+              <ColumnsMenu
+                table={table}
+                onEditFields={() => openFieldsSheet(entity)}
+                showLabel
+              />
             </div>
-          </div>
-          <FilterTokens filters={all} onClear={clearFilters} />
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <div className="o-crm-toolbar-end">
+          {views}
+          <SortMenu table={table} />
+          <ColumnsMenu
+            table={table}
+            onEditFields={() => openFieldsSheet(entity)}
+          />
         </div>
-        {selecting ? (
-          <div className="absolute inset-0 flex items-center gap-2 px-4">
-            <span className="text-[0.8rem] text-muted-foreground">
-              <span className="font-medium text-foreground tabular-nums">
-                {selection.count.toLocaleString()}
-              </span>{" "}
-              selected
-            </span>
-            <div className="ml-auto flex items-center gap-2">
-              {selection.actions}
-              <Button variant="ghost" size="sm" onClick={selection.onClear}>
-                Clear
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </div>
-    </>
+      )}
+    </header>
   );
 }

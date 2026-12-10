@@ -160,16 +160,18 @@ function ListChoice({
     { value: NO_STAGE, label: "No stage" },
   ];
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">Add to a list</legend>
-      <p className="text-xs text-muted-foreground">
-        Every row added or updated goes in
-        {stageColumn
-          ? ", at its Stage column's stage, or the starting stage when that is blank"
-          : null}
-        . Anyone already in the list keeps their stage.
-      </p>
-      <div className="grid gap-2 sm:grid-cols-2">
+    <fieldset className="o-crm-import-field">
+      <div>
+        <legend className="o-crm-strong">Add to a list</legend>
+        <p className="o-crm-import-muted">
+          Every row added or updated goes in
+          {stageColumn
+            ? ", at its Stage column's stage, or the starting stage when that is blank"
+            : null}
+          . Anyone already in the list keeps their stage.
+        </p>
+      </div>
+      <div className="o-crm-pair o-crm-pair-tight">
         <Select
           items={listItems}
           value={
@@ -198,7 +200,7 @@ function ListChoice({
               });
           }}
         >
-          <SelectTrigger size="sm" className="w-full" aria-label="List">
+          <SelectTrigger aria-label="List">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -237,7 +239,7 @@ function ListChoice({
               });
             }}
           >
-            <SelectTrigger size="sm" className="w-full" aria-label="Stages">
+            <SelectTrigger aria-label="Stages">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -250,7 +252,7 @@ function ListChoice({
           </Select>
         ) : null}
         {value.kind !== "none" && stageNames.length > 0 ? (
-          <div className="col-span-full flex items-center gap-2 text-sm">
+          <div className="o-crm-import-stage">
             <span>Starting stage</span>
             <Select
               items={stageItems}
@@ -262,11 +264,7 @@ function ListChoice({
                 })
               }
             >
-              <SelectTrigger
-                size="sm"
-                className="w-48"
-                aria-label="Starting stage"
-              >
+              <SelectTrigger aria-label="Starting stage">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

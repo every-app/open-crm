@@ -151,13 +151,14 @@ function RowTextField({
 
   return (
     <SettingsRow
+      field
       label={label}
       htmlFor={id}
       description={
         description ? <span id={descriptionId}>{description}</span> : undefined
       }
     >
-      <div className={cn("flex w-full flex-col gap-1.5 sm:w-72", className)}>
+      <div className={cn("o-ws-stack", className)}>
         {prefix ? (
           <InputGroup>
             <InputGroupAddon>

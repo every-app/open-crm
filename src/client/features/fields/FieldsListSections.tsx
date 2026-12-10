@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
+import { ConfirmAction } from "@/client/components/optic";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ChevronRight, Plus } from "lucide-react";
+import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { Button } from "@/client/components/ui/button";
 import {
   Collapsible,
@@ -35,10 +35,10 @@ export function DisclosureRow({
 }) {
   return (
     <Collapsible>
-      <CollapsibleTrigger className="group flex w-full items-center gap-2 border-b px-4 py-2.5 text-left hover:bg-muted/50">
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[panel-open]:rotate-90" />
-        <span className="flex-1 text-xs font-medium">{title}</span>
-        <span className="text-xs text-muted-foreground">{note}</span>
+      <CollapsibleTrigger className="o-crm-fields-disclosure">
+        <CaretRightIcon aria-hidden />
+        <span>{title}</span>
+        <span className="o-count">{note}</span>
       </CollapsibleTrigger>
       <CollapsibleContent>{children}</CollapsibleContent>
     </Collapsible>
@@ -77,13 +77,10 @@ export function SuggestedFields({
 
   return (
     <DisclosureRow title={SUGGESTED_ROW} note={String(suggestions.length)}>
-      <ul className="border-b bg-muted/40 py-1">
+      <ul className="o-crm-fields-sub">
         {suggestions.map((template) => (
-          <li
-            key={template.label}
-            className="flex items-center gap-2.5 px-4 py-1.5"
-          >
-            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+          <li key={template.label} className="o-crm-fields-sub-row">
+            <span className="o-crm-fields-sub-name">
               {template.label} ·{" "}
               {"options" in template
                 ? template.options.join(", ")
@@ -95,7 +92,7 @@ export function SuggestedFields({
               disabled={add.isPending}
               onClick={() => add.mutate(template)}
             >
-              <Plus data-icon="inline-start" />
+              <PlusIcon data-icon="inline-start" />
               Add
             </Button>
           </li>
@@ -127,12 +124,10 @@ export function ArchivedFields({
   return (
     <>
       <DisclosureRow title={ARCHIVED_ROW} note={String(fields.length)}>
-        <ul className="border-b">
+        <ul className="o-crm-fields-sub">
           {fields.map((field) => (
-            <li key={field.id} className="flex items-center gap-2 px-4 py-2">
-              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                {field.label}
-              </span>
+            <li key={field.id} className="o-crm-fields-sub-row">
+              <span className="o-crm-fields-sub-name">{field.label}</span>
               {canManage ? (
                 <>
                   <Button
@@ -191,10 +186,9 @@ function DeleteFieldDialog({
   });
   const values = coverage.data?.values;
   return (
-    <ConfirmDialog
+    <ConfirmAction
       title={`Delete ${field.label} for good?`}
       confirmLabel="Delete field"
-      destructive
       pending={remove.isPending}
       onConfirm={() => remove.mutate()}
       onClose={onClose}
@@ -202,6 +196,6 @@ function DeleteFieldDialog({
       {values === undefined
         ? "Every value it holds goes too."
         : `Its ${values} ${values === 1 ? "value goes" : "values go"} too.`}
-    </ConfirmDialog>
+    </ConfirmAction>
   );
 }

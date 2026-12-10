@@ -1,90 +1,33 @@
-import { cn } from "cn";
-import { Card, CardContent } from "@/client/components/ui/card";
-import { Skeleton } from "@/client/components/ui/skeleton";
+import { PageFrame } from "@/client/components/optic";
 
-// Loading layouts built from the shadcn Skeleton primitive.
+// Loading shapes in Optic's ghosts: the real page replaces them without a jump.
 
-/** A row of stat cards: a small label over a large value. */
-export function SkeletonStatGrid() {
-  return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy>
-      {Array.from({ length: 4 }, (_, index) => (
-        <div
-          key={index}
-          className="space-y-2 rounded-lg border border-border bg-card p-4"
-        >
-          <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-7 w-24" />
-        </div>
-      ))}
-    </div>
-  );
-}
+const ROW_WIDTHS = [64, 48, 72, 56, 40, 60];
 
-/** Table body rows. The first column is twice as wide, for the row label. */
-export function SkeletonTableRows({
-  rows = 8,
-  columns = 5,
-  className,
-}: {
-  rows?: number;
-  columns?: number;
-  className?: string;
-}) {
-  return (
-    <div className={cn("space-y-3", className)} aria-busy>
-      {Array.from({ length: rows }, (_, row) => (
-        <div
-          key={row}
-          className="grid gap-3"
-          style={{
-            gridTemplateColumns: `repeat(${columns + 1}, minmax(0, 1fr))`,
-          }}
-        >
-          {Array.from({ length: columns }, (_cell, column) => (
-            <Skeleton
-              key={column}
-              className={cn("h-4", column === 0 && "col-span-2")}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** A card of table rows, for a section whose data has not arrived. */
+/** A panel of ghost lines, for a section whose data has not arrived. */
 export function SkeletonCard() {
   return (
-    <Card aria-busy>
-      <CardContent>
-        <SkeletonTableRows rows={6} columns={4} />
-      </CardContent>
-    </Card>
+    <section className="o-panel o-thick o-cast o-crm-loading" aria-busy>
+      {ROW_WIDTHS.map((width, index) => (
+        <span key={index} className="o-ghost" style={{ width: `${width}%` }} />
+      ))}
+    </section>
   );
 }
 
-/**
- * A whole page whose data has not arrived: the standard page frame with a
- * header and one card, so the real page replaces it without a jump.
- */
+/** A whole page whose data has not arrived: a ghost title over a panel. */
 export function SkeletonPage() {
   return (
-    <div className="px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
-      <SkeletonPageContent className="mx-auto max-w-7xl" />
-    </div>
-  );
-}
-
-/** SkeletonPage without the page frame, for layouts that already provide it. */
-function SkeletonPageContent({ className }: { className?: string }) {
-  return (
-    <div className={cn("space-y-4", className)} aria-busy>
-      {/* A line box the size of PageHeader's title. */}
-      <div className="flex h-8 items-center">
-        <Skeleton className="h-6 w-48" />
-      </div>
-      <SkeletonCard />
+    <div className="o-crm-page">
+      <PageFrame
+        head={
+          <header className="o-page-head" aria-busy>
+            <span className="o-ghost o-crm-loading-title" />
+          </header>
+        }
+      >
+        <SkeletonCard />
+      </PageFrame>
     </div>
   );
 }

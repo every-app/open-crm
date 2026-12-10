@@ -54,13 +54,13 @@ export function TimelineEntry({
   const due = isTask && !done ? entry.dueAt : null;
 
   return (
-    <li className="flex gap-2.5 py-2.5 text-sm">
-      <span className="mt-0.5 flex shrink-0 text-muted-foreground">
+    <li className="o-crm-entry">
+      <span className="o-crm-entry-icon">
         {isTask ? (
           <TaskCheckbox task={entry} />
         ) : (
           <span role="img" aria-label={label}>
-            <Icon className="size-4" />
+            <Icon />
           </span>
         )}
       </span>

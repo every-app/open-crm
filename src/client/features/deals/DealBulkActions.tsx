@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Milestone } from "lucide-react";
+import { FlagIcon } from "@phosphor-icons/react";
 import { DropdownMenuItem } from "@/client/components/ui/dropdown-menu";
 import {
   CloseReasonDialog,
@@ -100,7 +100,7 @@ export function DealBulkActions({
         onPurge={() => purge.mutate(ids)}
         purgeWarning="This cannot be undone."
       >
-        <BulkSubmenu icon={Milestone} label="Change stage" className="min-w-48">
+        <BulkSubmenu icon={FlagIcon} label="Change stage" className="min-w-48">
           {DEAL_STAGE_ORDER.map((stage) => (
             <DropdownMenuItem
               key={stage}

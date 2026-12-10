@@ -10,6 +10,8 @@
     "dist",
     ".output",
     ".cloudflare",
+    ".agents",
+    ".claude",
     "src/routeTree.gen.ts"
   ],
   "rules": {

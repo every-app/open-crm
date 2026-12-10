@@ -1,12 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown } from "lucide-react";
-import { cn } from "cn";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/client/components/ui/collapsible";
-import { Skeleton } from "@/client/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
@@ -73,13 +71,13 @@ export function EmailThreadMessages({
         {thread.messageCount === 1
           ? "1 message"
           : `${thread.messageCount} messages`}
-        <ChevronDown className="size-3.5 transition-transform group-data-[panel-open]:rotate-180" />
+        <CaretDownIcon className="size-3.5 transition-transform group-data-[panel-open]:rotate-180" />
       </CollapsibleTrigger>
       <CollapsibleContent className="pt-1">
         {query.isPending ? (
-          <div className="space-y-2 py-2">
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-4 w-2/3" />
+          <div className="o-crm-timeline-loading" aria-hidden>
+            <span className="o-ghost" style={{ width: "33%" }} />
+            <span className="o-ghost" style={{ width: "66%" }} />
           </div>
         ) : query.isError ? (
           <p className="text-xs text-muted-foreground">
@@ -91,12 +89,10 @@ export function EmailThreadMessages({
             return (
               <article
                 key={message.id}
-                className={cn(
-                  "flex gap-2.5 border-l-2 py-2 pl-3",
-                  message.direction === "OUTBOUND"
-                    ? "border-l-foreground/30"
-                    : "border-l-border",
-                )}
+                className="o-crm-msg"
+                data-outbound={
+                  message.direction === "OUTBOUND" ? "" : undefined
+                }
               >
                 <PersonAvatar
                   src={message.fromImageUrl}

@@ -1,11 +1,11 @@
 import { useId, useState } from "react";
+import { GlassDialog } from "@/client/components/optic";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { revalidateLogic } from "@tanstack/react-form";
-import { ChevronRight } from "lucide-react";
+import { CaretRightIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { FormDialog } from "@/client/components/FormDialog";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Button } from "@/client/components/ui/button";
 import {
@@ -123,7 +123,7 @@ export function CreateListDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <form.AppForm>
-      <FormDialog
+      <GlassDialog
         title="New list"
         onClose={onClose}
         actions={
@@ -135,7 +135,7 @@ export function CreateListDialog({ onClose }: { onClose: () => void }) {
           </>
         }
       >
-        <form.Form id={formId} className="space-y-4">
+        <form.Form id={formId}>
           <form.AppField name="name">
             {(field) => (
               <field.TextField
@@ -186,15 +186,15 @@ export function CreateListDialog({ onClose }: { onClose: () => void }) {
             <Button
               variant="ghost"
               size="sm"
-              className="-ml-2.5 text-muted-foreground"
+              className="o-ws-fit"
               onClick={() => setMore(true)}
             >
-              <ChevronRight data-icon="inline-start" />
+              <CaretRightIcon data-icon="inline-start" />
               More options
             </Button>
           )}
         </form.Form>
-      </FormDialog>
+      </GlassDialog>
     </form.AppForm>
   );
 }
@@ -260,7 +260,7 @@ export function EditListDialog({
 
   return (
     <form.AppForm>
-      <FormDialog
+      <GlassDialog
         title={`Edit ${list.name}`}
         onClose={onClose}
         actions={
@@ -274,7 +274,7 @@ export function EditListDialog({
           </>
         }
       >
-        <form.Form id={formId} className="space-y-4">
+        <form.Form id={formId}>
           <form.AppField name="name">
             {(field) => (
               <field.TextField label="Name" maxLength={LIST_NAME_MAX} />
@@ -301,7 +301,7 @@ export function EditListDialog({
             onChange={setStages}
           />
         </form.Form>
-      </FormDialog>
+      </GlassDialog>
     </form.AppForm>
   );
 }

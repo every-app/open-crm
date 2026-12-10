@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { MoreHorizontal } from "lucide-react";
-import { Button } from "@/client/components/ui/button";
+import { DotsThreeIcon } from "@phosphor-icons/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,9 +18,10 @@ export function RowActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon-xs" aria-label={label} />}
+        className="o-btn o-btn-quiet o-sm o-icon-btn"
+        aria-label={label}
       >
-        <MoreHorizontal />
+        <DotsThreeIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-40">
         {children}

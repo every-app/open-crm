@@ -1,15 +1,14 @@
 import { useState, type ReactNode } from "react";
 import {
-  Archive,
-  ChevronDown,
-  Trash2,
-  Undo2,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react";
+  ArchiveIcon,
+  DotsThreeIcon,
+  TrashIcon,
+  ArrowCounterClockwiseIcon,
+  UserIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
-import { Button } from "@/client/components/ui/button";
+import { ConfirmAction, Spinner } from "@/client/components/optic";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,8 +24,8 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { ownerIdOf, useOwnerOptions } from "@/client/features/records/owners";
 import { UNASSIGNED, type BulkResult } from "@/types/schemas/records";
 
-// What a list does to its selected rows, from the Actions menu that takes
-// the toolbar's place while rows are selected: live ones get an owner or the
+// What a list does to its selected rows, from the Actions menu in the page's
+// selection dock: live ones get an owner or the
 // archive; archived ones come back or (owners and admins) go
 // for good.
 
@@ -70,7 +69,7 @@ export function BulkSubmenu({
   className,
   children,
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   label: string;
   className?: string;
   children: ReactNode;
@@ -139,19 +138,24 @@ export function RecordBulkMenu({
     <>
       <DropdownMenu open={open} onOpenChange={onOpenChange}>
         <DropdownMenuTrigger
-          render={<Button variant="outline" size="sm" pending={pending} />}
+          render={
+            <button
+              type="button"
+              className="o-btn o-btn-quiet"
+              // Busy, not disabled: the spinner stays at full strength.
+              aria-busy={pending || undefined}
+            />
+          }
         >
-          Actions
-          <ChevronDown
-            data-icon="inline-end"
-            className="text-muted-foreground"
-          />
+          {pending ? <Spinner size="xs" /> : <DotsThreeIcon aria-hidden />}
+          {/* An icon and a label, as OpenSEO's dock actions are. */}
+          <span className="o-t">Actions</span>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuContent align="center" side="top" className="w-52">
           {archived ? (
             <>
               <DropdownMenuItem onClick={onRestore}>
-                <Undo2 />
+                <ArrowCounterClockwiseIcon />
                 Restore
               </DropdownMenuItem>
               {canPurge ? (
@@ -161,7 +165,7 @@ export function RecordBulkMenu({
                     variant="destructive"
                     onClick={() => setConfirming(true)}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                     Delete forever
                   </DropdownMenuItem>
                 </>
@@ -170,7 +174,7 @@ export function RecordBulkMenu({
           ) : (
             <>
               <BulkSubmenu
-                icon={UserRound}
+                icon={UserIcon}
                 label="Assign owner"
                 className="max-h-72 min-w-40"
               >
@@ -186,7 +190,7 @@ export function RecordBulkMenu({
               {children}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onArchive}>
-                <Archive />
+                <ArchiveIcon />
                 Archive
               </DropdownMenuItem>
             </>
@@ -194,10 +198,9 @@ export function RecordBulkMenu({
         </DropdownMenuContent>
       </DropdownMenu>
       {confirming ? (
-        <ConfirmDialog
+        <ConfirmAction
           title={`Delete ${countOf(count, noun)} forever?`}
           confirmLabel="Delete forever"
-          destructive
           onConfirm={() => {
             setConfirming(false);
             onPurge();
@@ -205,7 +208,7 @@ export function RecordBulkMenu({
           onClose={() => setConfirming(false)}
         >
           {purgeWarning}
-        </ConfirmDialog>
+        </ConfirmAction>
       ) : null}
     </>
   );

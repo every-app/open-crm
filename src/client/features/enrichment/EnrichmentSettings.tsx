@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import { Skeleton } from "@/client/components/ui/skeleton";
 import { enrichmentSettingsQueryOptions } from "@/client/features/enrichment/enrichmentQueries";
 import { CodeBlock } from "@/client/features/settings/CodeBlock";
 import { ConnectionBadge } from "@/client/features/settings/ConnectionStatus";
@@ -88,7 +87,7 @@ export function EnrichmentSettings() {
                     {BRINGS[provider]}
                     {/* What is missing, in the gateway's words, for whoever can set it. */}
                     {canManage && status?.setup ? (
-                      <span className="mt-1 block">{status.setup}</span>
+                      <span className="o-crm-ws-desc-more">{status.setup}</span>
                     ) : null}
                   </>
                 }
@@ -98,7 +97,7 @@ export function EnrichmentSettings() {
                     state={status.ready ? "connected" : "unconfigured"}
                   />
                 ) : (
-                  <Skeleton className="h-5 w-24" />
+                  <span className="o-ghost" style={{ width: 96 }} />
                 )}
               </SettingsRow>
             );
@@ -159,7 +158,7 @@ function ProviderChoice({
           if (value !== null) mutation.mutate(value);
         }}
       >
-        <SelectTrigger id={id} className="w-full sm:w-44">
+        <SelectTrigger id={id} className="o-crm-ws-select">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

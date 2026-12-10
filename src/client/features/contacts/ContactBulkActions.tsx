@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Building2 } from "lucide-react";
+import { BuildingsIcon } from "@phosphor-icons/react";
 import { MenuSearchInput } from "@/client/components/table/FiltersMenu";
 import { ComboboxItem, ComboboxList } from "@/client/components/ui/combobox";
 import { companyOptionsQueryOptions } from "@/client/features/companies/companyQueries";
@@ -103,7 +103,7 @@ export function ContactBulkActions({
       purgeWarning="This cannot be undone, and the inbox sync will not file them again."
     >
       <BulkSubmenu
-        icon={Building2}
+        icon={BuildingsIcon}
         label="Move to company"
         className="w-64 p-0"
       >

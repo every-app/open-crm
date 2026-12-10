@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Download, MoreHorizontal, Upload } from "lucide-react";
+import {
+  DownloadSimpleIcon,
+  DotsThreeIcon,
+  UploadSimpleIcon,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Button } from "@/client/components/ui/button";
 import {
@@ -9,7 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
-import { Spinner } from "@/client/components/ui/spinner";
+import { Spinner } from "@/client/components/optic";
 import { fieldsQueryOptions } from "@/client/features/fields/fieldQueries";
 import { useListMenu } from "@/client/features/lists/ListView";
 import { membersQueryOptions } from "@/client/features/members/memberQueries";
@@ -130,25 +134,25 @@ export function CsvMenu<
         <DropdownMenuTrigger
           render={
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
               aria-label="More actions"
               aria-busy={pending || undefined}
             />
           }
         >
-          {pending ? <Spinner /> : <MoreHorizontal />}
+          {pending ? <Spinner size="xs" /> : <DotsThreeIcon aria-hidden />}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-40">
           <DropdownMenuItem onClick={onImport}>
-            <Upload />
+            <UploadSimpleIcon />
             Import CSV
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={pending}
             onClick={() => void exportList()}
           >
-            <Download />
+            <DownloadSimpleIcon />
             Export CSV
           </DropdownMenuItem>
           {listMenu.items}

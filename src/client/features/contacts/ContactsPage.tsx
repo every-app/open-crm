@@ -2,11 +2,10 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import type { SortingState } from "@tanstack/react-table";
-import { Plus, Upload, Users } from "lucide-react";
+import { PlusIcon, UploadSimpleIcon, UsersIcon } from "@phosphor-icons/react";
 import { difference, findLast } from "remeda";
 import { toast } from "sonner";
-import { cn } from "cn";
-import { PageHeader } from "@/client/components/PageHeader";
+import { PageFrame, PageHead, SelectionDock } from "@/client/components/optic";
 import { QueryError } from "@/client/components/QueryState";
 import {
   DataTable,
@@ -51,6 +50,7 @@ import {
   LIST_MEMBERSHIP_FILTER_KEYS,
   clearedFilters,
   columnVisibility,
+  isFirstRun,
   isListFiltered,
   searchFromSavedView,
   useListSelection,
@@ -104,11 +104,9 @@ export function ContactsPage() {
 
   // A list from the sidebar (`?list=`) shows in this page, its stages and board with it.
   const lists = useQuery(listsQueryOptions());
-  const openList = search.list
-    ? lists.data?.find(
-        (list) => list.id === search.list && list.entity === "CONTACT",
-      )
-    : undefined;
+  const openList = lists.data?.find(
+    (list) => list.id === search.list && list.entity === "CONTACT",
+  );
   const board = Boolean(
     openList && openList.stages.length > 0 && search.view === "board",
   );
@@ -130,7 +128,7 @@ export function ContactsPage() {
         : []),
       ...rest,
       // An open list is the list every row is in: no Lists column.
-      ...(openList ? [] : [listsColumn<ContactRow>()]),
+      ...(openList ? [] : [listsColumn<ContactRow>(3)]),
       ...fieldColumns,
     ];
   }, [input.archived, anchorRef, fieldColumns, openList]);
@@ -166,65 +164,84 @@ export function ContactsPage() {
 
   const newContact = (
     <Button onClick={() => setCreating(true)}>
-      <Plus data-icon="inline-start" />
+      <PlusIcon aria-hidden />
       New contact
     </Button>
   );
   const importCsv = (
     <Button variant="outline" onClick={() => setImporting(true)}>
-      <Upload data-icon="inline-start" />
+      <UploadSimpleIcon aria-hidden />
       Import CSV
     </Button>
   );
+  const rows = query.data?.rows ?? [];
+  const firstRun = isFirstRun(query.data?.total, search, CONTACT_FILTER_KEYS);
+
+  // An open list sets the title, its description and the stage bar: wait for
+  // it rather than show the plain page and move once it lands.
+  if (search.list && lists.isPending) return <div className="o-crm-page" />;
 
   return (
-    <div className="flex h-full flex-col overflow-auto px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
-      {/* The rows scroll inside the table's card, under its header. */}
-      {/* A board takes the full width, its columns scrolling sideways past it. */}
-      <div
-        className={cn(
-          "mx-auto flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4",
-          !board && "max-w-7xl",
-        )}
-      >
-        <PageHeader
-          title={
-            openList ? (
-              <ListTitle list={openList} />
-            ) : input.archived ? (
-              "Archived contacts"
-            ) : (
-              "Contacts"
-            )
-          }
-          description={
-            openList ? <ListDescription list={openList} /> : undefined
-          }
-          actions={
-            <>
-              {input.archived ? null : (
-                <AddMatchingToList
+    <div className="o-crm-page">
+      <PageFrame
+        head={
+          <PageHead
+            title={
+              openList ? (
+                <ListTitle list={openList} />
+              ) : input.archived ? (
+                "Archived contacts"
+              ) : (
+                "Contacts"
+              )
+            }
+            description={
+              openList ? <ListDescription list={openList} /> : undefined
+            }
+            actions={
+              <>
+                {input.archived ? null : (
+                  <AddMatchingToList
+                    entity="CONTACT"
+                    filters={input}
+                    filtered={isListFiltered(search, TOOLBAR_FILTER_KEYS)}
+                    total={query.data?.total}
+                    openListId={openList?.id}
+                  />
+                )}
+                <CsvMenu
                   entity="CONTACT"
-                  filters={input}
-                  filtered={isListFiltered(search, TOOLBAR_FILTER_KEYS)}
-                  total={query.data?.total}
-                  openListId={openList?.id}
+                  columns={CONTACT_EXPORT}
+                  fetchPage={(page, pageSize) =>
+                    listContacts({ data: { ...input, page, pageSize } })
+                  }
+                  onImport={() => setImporting(true)}
+                  list={openList}
+                  canDeleteList={canPurge}
                 />
-              )}
-              <CsvMenu
-                entity="CONTACT"
-                columns={CONTACT_EXPORT}
-                fetchPage={(page, pageSize) =>
-                  listContacts({ data: { ...input, page, pageSize } })
-                }
-                onImport={() => setImporting(true)}
-                list={openList}
-                canDeleteList={canPurge}
+                {firstRun ? null : newContact}
+              </>
+            }
+          />
+        }
+        dock={
+          board ? null : (
+            <SelectionDock
+              count={selection.selectedIds.length}
+              total={rows.length}
+              onClear={selection.clear}
+            >
+              <ContactBulkActions
+                ids={selection.selectedIds}
+                openList={openList}
+                archived={input.archived}
+                canPurge={canPurge}
+                onDone={selection.clear}
               />
-              {newContact}
-            </>
-          }
-        />
+            </SelectionDock>
+          )
+        }
+      >
         {openList ? (
           <ListBar
             list={openList}
@@ -252,6 +269,8 @@ export function ContactsPage() {
         ) : (
           <DataTable
             table={table}
+            columnsChosen={search.hide !== undefined}
+            label={openList ? openList.name : "Contacts"}
             isLoading={query.isPending}
             isFiltered={isListFiltered(search, CONTACT_FILTER_KEYS)}
             onClearFilters={
@@ -259,7 +278,7 @@ export function ContactsPage() {
                 ? () => setSearch(clearedFilters(clearKeys))
                 : undefined
             }
-            filteredTitle="No matches"
+            filteredTitle="No contacts match"
             error={
               query.isError ? (
                 <QueryError
@@ -273,17 +292,20 @@ export function ContactsPage() {
             empty={
               input.archived
                 ? {
-                    icon: Users,
-                    media: "icon",
+                    icon: UsersIcon,
                     title: "No archived contacts",
+                    description:
+                      "Contacts you archive wait here until you restore them.",
                   }
                 : openList
                   ? {
-                      icon: Users,
-                      media: "icon",
+                      icon: UsersIcon,
                       title: "This list is empty",
+                      description:
+                        "Select people in Contacts and add them from Actions.",
                       action: (
                         <Button
+                          variant="outline"
                           nativeButton={false}
                           render={<Link to="/contacts" />}
                         >
@@ -292,19 +314,23 @@ export function ContactsPage() {
                       ),
                     }
                   : {
-                      icon: Users,
-                      media: "icon",
-                      title: "No contacts",
+                      icon: UsersIcon,
+                      title: "No contacts yet",
+                      size: "page",
+                      description:
+                        "Add someone or import a CSV. Connected mail and calendars can add the people you meet, from Settings → Connections.",
                       action: (
-                        <div className="flex flex-wrap justify-center gap-2">
+                        <>
                           {newContact}
                           {importCsv}
-                        </div>
+                        </>
                       ),
                     }
             }
             toolbar={
               <RecordListToolbar
+                title="Contacts"
+                count={query.data?.total}
                 entity="CONTACT"
                 table={table}
                 search={search}
@@ -319,19 +345,6 @@ export function ContactsPage() {
                 facetCounts={query.data?.facetCounts}
                 filters={filters}
                 filterKeys={CONTACT_FILTER_KEYS}
-                selection={{
-                  count: selection.selectedIds.length,
-                  onClear: selection.clear,
-                  actions: (
-                    <ContactBulkActions
-                      ids={selection.selectedIds}
-                      openList={openList}
-                      archived={input.archived}
-                      canPurge={canPurge}
-                      onDone={selection.clear}
-                    />
-                  ),
-                }}
               />
             }
             footer={
@@ -339,6 +352,7 @@ export function ContactsPage() {
                 page={input.page}
                 pageSize={input.pageSize}
                 totalCount={query.data?.total ?? null}
+                noun={{ one: "contact", many: "contacts" }}
                 isLoading={query.isPlaceholderData}
                 // Prev and next are links, each page a step the browser's
                 // Back returns to; a page put back in range replaces its own.
@@ -352,11 +366,10 @@ export function ContactsPage() {
             onRowHover={(row) =>
               prefetchRecord({ kind: "contact", id: row.original.id })
             }
-            scrollClassName="min-h-0 flex-1"
             activeRowId={findLast(stack, (ref) => ref.kind === "contact")?.id}
           />
         )}
-      </div>
+      </PageFrame>
 
       {importing ? (
         <ImportDialog entity="CONTACT" onClose={() => setImporting(false)} />

@@ -1,4 +1,4 @@
-import { Plus, Star } from "lucide-react";
+import { PlusIcon, StarIcon } from "@phosphor-icons/react";
 import { Button } from "@/client/components/ui/button";
 import {
   formatMoney,
@@ -29,7 +29,7 @@ type Mutations = ReturnType<typeof useCompanyMutations>;
 function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <Button variant="ghost" size="xs" onClick={onClick}>
-      <Plus data-icon="inline-start" />
+      <PlusIcon data-icon="inline-start" />
       {label}
     </Button>
   );
@@ -139,7 +139,7 @@ function CompanyContacts({
                   disabled={setPrimary.isPending}
                   onClick={() => setPrimary.mutate(primary ? null : contact.id)}
                 >
-                  <Star
+                  <StarIcon
                     className={
                       primary ? "fill-current text-warning" : undefined
                     }

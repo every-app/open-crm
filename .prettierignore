@@ -11,3 +11,6 @@ dist/
 # generated migrations; the drizzle-kit configs beside them are still formatted
 drizzle/sqlite/
 drizzle/pg/
+# the design-pass skill is copied from OpenSEO, which leaves it unformatted;
+# keeping its bytes lets the two copies be diffed
+.agents/skills/

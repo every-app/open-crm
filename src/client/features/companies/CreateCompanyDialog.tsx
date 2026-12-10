@@ -1,8 +1,8 @@
 import { revalidateLogic } from "@tanstack/react-form";
+import { GlassDialog } from "@/client/components/optic";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import { FormDialog } from "@/client/components/FormDialog";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Button } from "@/client/components/ui/button";
 import { companyErrorMessage } from "@/client/features/companies/useCompanyMutations";
@@ -75,7 +75,7 @@ export function CreateCompanyDialog({
 
   return (
     <form.AppForm>
-      <FormDialog
+      <GlassDialog
         title="New company"
         onClose={onClose}
         actions={
@@ -87,7 +87,7 @@ export function CreateCompanyDialog({
           </>
         }
       >
-        <form.Form id={FORM_ID} className="flex flex-col gap-4">
+        <form.Form id={FORM_ID}>
           <form.AppField name="name">
             {(field) => (
               <field.TextField
@@ -110,7 +110,7 @@ export function CreateCompanyDialog({
             )}
           </form.AppField>
         </form.Form>
-      </FormDialog>
+      </GlassDialog>
     </form.AppForm>
   );
 }

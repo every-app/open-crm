@@ -1,25 +1,21 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
-import { Globe, Plus } from "lucide-react";
+import { GlobeIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { EmptyState } from "@/client/components/EmptyState";
-import { FormDialog } from "@/client/components/FormDialog";
-import { InlineConfirm } from "@/client/components/InlineConfirm";
+import {
+  Btn,
+  ConfirmAction,
+  DataGrid,
+  GlassDialog,
+  type GridColumn,
+} from "@/client/components/optic";
 import {
   SettingsCard,
   SettingsSection,
 } from "@/client/components/SettingsSection";
 import { useAppForm } from "@/client/components/form/useAppForm";
-import { Button } from "@/client/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
 import { RelativeTime } from "@/client/features/records/LocalDateTime";
 import { useTrackingMutation } from "@/client/features/tracking/trackingQueries";
 import {
@@ -41,6 +37,48 @@ import {
   type AddTrackedDomainInput,
 } from "@/types/schemas/tracking";
 
+type Domain = TrackingSettings["domains"][number];
+
+const COLUMNS: GridColumn<Domain>[] = [
+  {
+    id: "host",
+    header: "Domain",
+    width: "minmax(160px, 1fr)",
+    cell: (domain) => domain.host,
+  },
+  {
+    id: "scope",
+    header: "Scope",
+    width: "minmax(140px, 220px)",
+    hideBelow: 560,
+    cell: (domain) => (
+      <span className="o-ws-muted">{DOMAIN_SCOPE_LABELS[domain.scope]}</span>
+    ),
+  },
+  {
+    id: "views",
+    header: "Page views",
+    width: "104px",
+    align: "end",
+    cell: (domain) => domain.pageViews.toLocaleString("en-US"),
+  },
+  {
+    id: "seen",
+    header: "Last seen",
+    width: "120px",
+    align: "end",
+    hideBelow: 420,
+    cell: (domain) =>
+      domain.lastSeenAt ? (
+        <span className="o-ws-muted">
+          <RelativeTime date={domain.lastSeenAt} />
+        </span>
+      ) : (
+        <span className="o-ws-muted">—</span>
+      ),
+  },
+];
+
 /** The hosts the script records on. Owners and admins add and remove them. */
 export function TrackingDomains({
   settings,
@@ -50,77 +88,73 @@ export function TrackingDomains({
   canManage: boolean;
 }) {
   const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<Domain | null>(null);
   const remove = useTrackingMutation(
     (id: string) => removeTrackedDomain({ data: { id } }),
-    () => toast.success("Domain removed."),
+    () => {
+      setRemoving(null);
+      toast.success("Domain removed.");
+    },
   );
 
   return (
     <SettingsSection
       title="Allowed domains"
       action={
-        <Button disabled={!canManage} onClick={() => setAdding(true)}>
-          <Plus data-icon="inline-start" />
+        <Btn
+          variant="primary"
+          size="sm"
+          disabled={!canManage}
+          icon={<PlusIcon aria-hidden />}
+          onClick={() => setAdding(true)}
+        >
           Add domain
-        </Button>
+        </Btn>
       }
     >
-      <SettingsCard>
+      <SettingsCard flush>
         {settings.domains.length === 0 ? (
           <EmptyState
-            icon={Globe}
-            media="rows"
-            variant="plain"
+            icon={GlobeIcon}
+            compact
             title="Add a domain to get your tracking script"
           />
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Domain</TableHead>
-                <TableHead>Scope</TableHead>
-                <TableHead className="text-right">Page views</TableHead>
-                <TableHead className="text-right">Last seen</TableHead>
-                {canManage ? (
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                ) : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {settings.domains.map((domain) => (
-                <TableRow key={domain.id}>
-                  <TableCell className="font-mono">{domain.host}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {DOMAIN_SCOPE_LABELS[domain.scope]}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {domain.pageViews.toLocaleString("en-US")}
-                  </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
-                    {domain.lastSeenAt ? (
-                      <RelativeTime date={domain.lastSeenAt} />
-                    ) : (
-                      "—"
-                    )}
-                  </TableCell>
-                  {canManage ? (
-                    <TableCell className="text-right">
-                      <InlineConfirm
-                        label={`Remove ${domain.host}`}
-                        pending={remove.isPending}
-                        onConfirm={() => remove.mutate(domain.id)}
-                      />
-                    </TableCell>
-                  ) : null}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataGrid
+            label="Allowed domains"
+            columns={COLUMNS}
+            rows={settings.domains}
+            getRowId={(domain) => domain.id}
+            actionsWidth="48px"
+            rowActions={
+              canManage
+                ? (domain) => (
+                    <button
+                      type="button"
+                      className="o-btn o-btn-quiet o-sm o-icon-btn"
+                      aria-label={`Remove ${domain.host}`}
+                      title="Remove domain"
+                      tabIndex={-1}
+                      onClick={() => setRemoving(domain)}
+                    >
+                      <TrashIcon aria-hidden />
+                    </button>
+                  )
+                : undefined
+            }
+          />
         )}
       </SettingsCard>
       {adding ? <AddDomainDialog onClose={() => setAdding(false)} /> : null}
+      {removing ? (
+        <ConfirmAction
+          title={`Remove ${removing.host}?`}
+          confirmLabel="Remove"
+          pending={remove.isPending}
+          onConfirm={() => remove.mutate(removing.id)}
+          onClose={() => setRemoving(null)}
+        />
+      ) : null}
     </SettingsSection>
   );
 }
@@ -178,19 +212,19 @@ function AddDomainDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <form.AppForm>
-      <FormDialog
+      <GlassDialog
         title="Add domain"
         onClose={onClose}
         actions={
           <>
-            <Button variant="outline" onClick={onClose}>
+            <Btn variant="quiet" onClick={onClose}>
               Cancel
-            </Button>
+            </Btn>
             <form.SubmitButton form={FORM_ID}>Add</form.SubmitButton>
           </>
         }
       >
-        <form.Form id={FORM_ID} className="space-y-4">
+        <form.Form id={FORM_ID}>
           <form.AppField name="host">
             {(field) => (
               <field.TextField
@@ -207,7 +241,7 @@ function AddDomainDialog({ onClose }: { onClose: () => void }) {
             {(field) => <field.SelectField label="Scope" items={SCOPE_ITEMS} />}
           </form.AppField>
         </form.Form>
-      </FormDialog>
+      </GlassDialog>
     </form.AppForm>
   );
 }

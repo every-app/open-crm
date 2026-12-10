@@ -1,4 +1,4 @@
-import { Factory } from "lucide-react";
+import { FactoryIcon } from "@phosphor-icons/react";
 import {
   countsFor,
   type ListFilter,
@@ -25,7 +25,7 @@ export function companyFilters(
     {
       key: "industry",
       label: "Industry",
-      icon: Factory,
+      icon: FactoryIcon,
       options: valueOptions(industries),
       counts: industries,
       value: search.industry ?? [],

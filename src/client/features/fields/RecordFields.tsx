@@ -140,7 +140,7 @@ function RecordFieldRow({
   });
 
   return (
-    <div className={`${PROPERTY_ROW} items-center`}>
+    <div className={PROPERTY_ROW}>
       <dt id={labelId} className={PROPERTY_LABEL}>
         {field.label}
       </dt>

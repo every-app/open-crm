@@ -1,0 +1,280 @@
+/* Copied from OpenSEO (every-app/private-open-seo) at
+   bc69d61b17e9894445cfccedd7fc14d402431b32; keep in step with it.
+   The panels, headline numbers and chart frame of its dashboard
+   (src/client/styles/optic/dashboard.css, up to the charts), for OpenCRM's
+   Overview. */
+
+/* Optic styles for the dashboard pages. Every rule is scoped under
+   .o-area-dashboard, or uses an .o-dash- class that only this area renders
+   (portalled tooltips and notes live outside the root). */
+
+/* ═══════════════ Frame ═══════════════ */
+.o-area-dashboard {
+  /* Not a box: the page frame keeps its full height. */
+  display: contents;
+  /* The app's chart colours: blue, then orange for a second series. */
+  --o-dash-c1: var(--chart-1);
+  --o-dash-c2: var(--chart-2);
+}
+.o-area-dashboard .o-dash-tabs button[aria-selected="true"] {
+  color: var(--o-ink);
+}
+.o-area-dashboard .o-dash-tabs button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.o-area-dashboard .o-dash-strip {
+  margin: 0;
+}
+
+/* ═══════════════ Overview grid ═══════════════ */
+.o-area-dashboard .o-dash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--o-gap);
+  align-items: stretch;
+}
+.o-area-dashboard .o-dash-grid > .o-wide,
+.o-area-dashboard .o-dash-grid > :last-child:nth-child(odd of :not(.o-wide)) {
+  grid-column: 1 / -1;
+}
+/* The shared connection card (Search Console, GA4) fills its grid cell. */
+.o-area-dashboard .o-dash-connect {
+  display: flex;
+  min-width: 0;
+}
+.o-area-dashboard .o-dash-connect > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ═══════════════ Panels ═══════════════ */
+.o-area-dashboard .o-dash-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.o-area-dashboard .o-dash-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 56px;
+  padding: 12px var(--o-pad);
+}
+.o-area-dashboard .o-dash-head .o-panel-title {
+  white-space: nowrap;
+}
+.o-area-dashboard .o-dash-src {
+  display: grid;
+  place-items: center;
+  width: var(--o-lead-ic);
+  height: 16px;
+  flex: none;
+  /* The head's gap is 8; the lead gap makes the title start where the
+     message titles below it do. */
+  margin-right: calc(var(--o-lead-gap) - 8px);
+}
+.o-area-dashboard .o-dash-src svg {
+  width: 16px;
+  height: 16px;
+}
+.o-area-dashboard .o-dash-src .o-dash-src-ic {
+  color: var(--o-ink-3);
+  stroke-width: 1.7;
+}
+.o-area-dashboard .o-dash-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-left: 4px;
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+.o-area-dashboard .o-dash-meta-strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--o-ink-2);
+}
+.o-area-dashboard .o-dash-head .o-grow {
+  flex: 1;
+}
+/* The panel's action sits on the head's right edge: its text lines up with
+   the panel padding, not the button's. */
+.o-area-dashboard .o-dash-head > .o-dash-link:last-child {
+  margin-right: -6px;
+}
+.o-area-dashboard .o-dash-link {
+  gap: 2px;
+  padding-right: 6px;
+}
+.o-area-dashboard .o-dash-link svg {
+  width: 14px;
+  height: 14px;
+}
+.o-area-dashboard .o-dash-info {
+  width: 24px;
+  height: 24px;
+  margin: -4px 0;
+}
+.o-area-dashboard .o-dash-info svg {
+  width: 14px;
+  height: 14px;
+}
+.o-area-dashboard .o-dash-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--o-pad) var(--o-pad);
+}
+.o-area-dashboard .o-dash-fill {
+  flex: 1;
+  align-content: start;
+}
+/* A message that takes a whole panel starts where the panel's content would:
+   under the head, on the body's left edge. */
+.o-area-dashboard .o-dash-panel > .o-msg.o-dash-fill {
+  padding: 4px var(--o-pad) var(--o-pad);
+}
+.o-area-dashboard .o-dash-refetch {
+  opacity: 0.5;
+  transition: opacity 160ms;
+}
+.o-area-dashboard .o-dash-quiet {
+  margin-top: 8px;
+  color: var(--o-ink-2);
+}
+.o-area-dashboard .o-dash-error {
+  margin-top: 8px !important;
+  color: var(--o-bad) !important;
+}
+.o-area-dashboard .o-dash-inline-strip {
+  margin: 0 0 16px;
+}
+.o-dash-inline-link {
+  margin-left: 6px;
+  color: var(--o-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.o-area-dashboard p > .o-dash-inline-link:first-child {
+  margin-left: 0;
+}
+
+/* ═══════════════ Headline numbers ═══════════════ */
+.o-area-dashboard .o-dash-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 0;
+}
+.o-area-dashboard .o-stat {
+  min-width: 0;
+}
+.o-area-dashboard .o-stat dt {
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+.o-area-dashboard .o-stat dd {
+  margin: 0;
+}
+.o-area-dashboard .o-stat .o-v {
+  margin-top: 4px;
+  font-size: var(--o-t-xl);
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.o-area-dashboard .o-stat .o-v.o-nil {
+  color: var(--o-ink-3);
+}
+.o-area-dashboard .o-stat .o-d {
+  margin-top: 2px;
+  line-height: 16px;
+}
+.o-area-dashboard .o-dash-ghost-v {
+  margin-top: 13px;
+}
+.o-area-dashboard .o-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.o-area-dashboard .o-delta svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.2;
+}
+.o-area-dashboard .o-delta.o-up {
+  color: var(--o-good);
+}
+.o-area-dashboard .o-delta.o-down {
+  color: var(--o-bad);
+}
+.o-area-dashboard .o-delta.o-flat {
+  color: var(--o-ink-3);
+  font-weight: 400;
+}
+
+/* ═══════════════ Charts ═══════════════ */
+.o-area-dashboard .o-dash-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--o-h-md);
+  margin-top: 20px;
+}
+.o-area-dashboard .o-dash-legend {
+  display: flex;
+  gap: 16px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+}
+.o-area-dashboard .o-dash-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.o-area-dashboard .o-dash-chart {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  margin-top: 8px;
+  border-radius: var(--o-r-xs);
+  outline: none;
+}
+.o-area-dashboard .o-dash-chart:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 4px;
+}
+
+/* ═══════════════ Narrow ═══════════════ */
+@media (max-width: 1100px) {
+  .o-area-dashboard .o-dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .o-area-dashboard .o-dash-stats {
+    gap: 16px 28px;
+  }
+  /* Stats sit two to a row, so none is left alone on a line. */
+  .o-area-dashboard .o-dash-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

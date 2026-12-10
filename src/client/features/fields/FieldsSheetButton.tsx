@@ -1,16 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Settings } from "lucide-react";
+import { GearSixIcon } from "@phosphor-icons/react";
+import { Seg } from "@/client/components/optic";
 import { Button } from "@/client/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/client/components/ui/sheet";
-import { Tabs, TabsList, TabsTrigger } from "@/client/components/ui/tabs";
+import { Sheet, SheetContent, SheetTitle } from "@/client/components/ui/sheet";
 import { FieldDetails } from "@/client/features/fields/FieldDetails";
 import { FieldEditor } from "@/client/features/fields/FieldEditor";
+import { CloseFieldsSheet } from "@/client/features/fields/FieldSections";
 import {
   ENTITY_OF_KIND,
   fieldsQueryOptions,
@@ -25,7 +21,6 @@ import { workspaceQueryOptions } from "@/client/features/workspace/workspaceQuer
 import { FIELD_ENTITIES, type FieldEntity } from "@/shared/crm-enums";
 import { ENTITY_NOUNS } from "@/shared/fields";
 import { hasOrgPermission } from "@/shared/org-permissions";
-import { fieldEntitySchema } from "@/types/schemas/fields";
 
 // The sheet that manages a kind of record's custom fields (and, from its
 // tabs, the other kinds'), over whatever page is current. The URL names it,
@@ -54,7 +49,7 @@ export function FieldsSheetButton({ entity }: { entity: FieldEntity }) {
       aria-label={SHEET_TITLE}
       onClick={() => openFieldsSheet(entity)}
     >
-      <Settings />
+      <GearSixIcon />
     </Button>
   );
 }
@@ -83,7 +78,11 @@ export function FieldsSheetHost() {
           setSearch({ manageFields: undefined, manageField: undefined });
       }}
     >
-      <SheetContent className="w-full gap-0 outline-none sm:max-w-md">
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="o-crm-sheet o-crm-fields"
+      >
         {shown ? <FieldsSheetBody entity={ENTITY_OF_KIND[shown]} /> : null}
       </SheetContent>
     </Sheet>
@@ -119,26 +118,28 @@ function FieldsSheetBody({ entity }: { entity: FieldEntity }) {
 
   return (
     <>
-      <SheetHeader className="gap-3 border-b">
-        <SheetTitle className="pr-8">{SHEET_TITLE}</SheetTitle>
-        <Tabs
-          value={entity}
-          onValueChange={(next) => {
-            const parsed = fieldEntitySchema.safeParse(next);
-            if (parsed.success) openFieldsSheet(parsed.data);
-          }}
-        >
-          <TabsList>
-            {FIELD_ENTITIES.filter(
+      <header className="o-crm-sheet-head o-crm-fields-head">
+        <div className="o-crm-sheet-id">
+          <SheetTitle className="o-crm-sheet-title">{SHEET_TITLE}</SheetTitle>
+        </div>
+        <div className="o-crm-sheet-actions">
+          <CloseFieldsSheet />
+        </div>
+        <div className="o-crm-fields-tabs">
+          <Seg<FieldEntity>
+            size="sm"
+            label="Fields of"
+            value={entity}
+            onChange={openFieldsSheet}
+            options={FIELD_ENTITIES.filter(
               (option) => option !== "DEAL" || workspace?.dealsEnabled,
-            ).map((option) => (
-              <TabsTrigger key={option} value={option}>
-                {ENTITY_NOUNS[option].title}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      </SheetHeader>
+            ).map((option) => ({
+              value: option,
+              label: ENTITY_NOUNS[option].title,
+            }))}
+          />
+        </div>
+      </header>
       <FieldsList
         entity={entity}
         query={fields}

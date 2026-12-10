@@ -14,6 +14,8 @@ export const FILTER_NOTE = "filter";
 export const MANAGE_HINT = "Only an owner or an admin can change fields.";
 
 export const EMPTY_TITLE = "No custom fields yet";
+export const EMPTY_BODY =
+  "Add one for anything the standard fields leave out, like a plan or a lead source.";
 
 export const ERROR_TITLE = "We could not load your fields";
 export const ERROR_BODY = "Try again before you create a field.";

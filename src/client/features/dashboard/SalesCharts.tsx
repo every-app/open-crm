@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { cn } from "cn";
 import {
@@ -15,11 +15,11 @@ import {
 } from "@/client/components/ui/collapsible";
 import { formatMoney } from "@/client/features/companies/companyFormat";
 import {
-  STAGE_FILL,
   formatMoneyCompact,
   monthLabel,
   type DashboardSummary,
 } from "@/client/features/dashboard/dashboardFormat";
+import { STAGE_COLOR } from "@/client/features/deals/stageColors";
 import { DEAL_STAGE_LABELS } from "@/shared/deal-stages";
 
 // Home's two charts: where the money moved over six months, and where the
@@ -77,13 +77,13 @@ export function TrendChart({
           <CartesianGrid vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 10 }}
+            tick={{ fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             tickMargin={8}
           />
           <YAxis
-            tick={{ fontSize: 10 }}
+            tick={{ fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             width={52}
@@ -122,7 +122,7 @@ export function TrendChart({
       <Collapsible>
         <CollapsibleTrigger className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
           Show numbers
-          <ChevronDown className="size-3.5 transition-transform group-data-[panel-open]:rotate-180" />
+          <CaretDownIcon className="size-3.5 transition-transform group-data-[panel-open]:rotate-180" />
         </CollapsibleTrigger>
         <CollapsibleContent>
           <table className="mt-2 w-full text-xs">
@@ -173,7 +173,7 @@ export function StageBreakdown({
             key={slice.stage}
             className={cn(
               "h-full min-w-1 basis-0 first:rounded-l-[4px] last:rounded-r-[4px]",
-              STAGE_FILL[slice.stage],
+              STAGE_COLOR[slice.stage],
             )}
             style={{ flexGrow: slice.value }}
           />
@@ -189,13 +189,13 @@ export function StageBreakdown({
             <Link
               to="/deals"
               search={{ stage: [stage.stage] }}
-              className="flex items-center gap-2.5 py-2 hover:underline"
+              className="flex items-center gap-2 py-2 hover:underline"
             >
               <span
                 aria-hidden
                 className={cn(
                   "size-2 shrink-0 rounded-[2px]",
-                  STAGE_FILL[stage.stage],
+                  STAGE_COLOR[stage.stage],
                 )}
               />
               <span className="min-w-0 flex-1 truncate">

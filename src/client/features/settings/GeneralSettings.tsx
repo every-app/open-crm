@@ -1,20 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
+import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
+import { Seg } from "@/client/components/optic";
 import { ExportAllRow } from "@/client/features/csv/ExportAllSection";
 import {
   SettingsCard,
-  SettingsPage,
+  SettingsDisclosure,
   SettingsRow,
   SettingsSection,
 } from "@/client/components/SettingsSection";
-import { ThemePreferenceRadio } from "@/client/components/ThemePreferenceMenuItems";
 import { ArchiveRetentionRow } from "@/client/features/settings/ArchiveRetentionRow";
-import { SettingsDisclosure } from "@/client/components/SettingsDisclosure";
+import { Note } from "@/client/features/settings/layout";
 import { MembersSettings } from "./MembersSettings";
 import { CurrencySettings } from "./CurrencySettings";
 import { DealsSetting } from "./DealsSetting";
 import { useCanManageWorkspace } from "@/client/features/settings/settingsQueries";
 import { WorkspaceSettingsCard } from "@/client/features/workspace/WorkspaceForm";
 import { workspaceQueryOptions } from "@/client/features/workspace/workspaceQueries";
+import { type ThemePreference, useThemePreference } from "@/client/lib/theme";
 import { hasOrgPermission } from "@/shared/org-permissions";
 
 /**
@@ -28,20 +30,26 @@ export function GeneralSettings() {
   if (!workspace) return null;
 
   return (
-    <SettingsPage
-      title="Workspace"
-      description={
-        canManage
-          ? undefined
-          : "Only an owner or an admin can change workspace settings."
-      }
-    >
-      <WorkspaceSettingsCard workspace={workspace} canManage={canManage}>
-        <DealsSetting enabled={workspace.dealsEnabled} canManage={canManage} />
-        <SettingsRow label="Theme" description="For this browser.">
-          <ThemePreferenceRadio />
-        </SettingsRow>
-      </WorkspaceSettingsCard>
+    <>
+      {canManage ? null : (
+        <Note>Only an owner or an admin can change workspace settings.</Note>
+      )}
+      <SettingsSection title="Workspace">
+        <WorkspaceSettingsCard workspace={workspace} canManage={canManage}>
+          <DealsSetting
+            enabled={workspace.dealsEnabled}
+            canManage={canManage}
+          />
+        </WorkspaceSettingsCard>
+      </SettingsSection>
+
+      <SettingsSection title="Appearance">
+        <SettingsCard>
+          <SettingsRow label="Theme" description="For this browser.">
+            <ThemeSeg />
+          </SettingsRow>
+        </SettingsCard>
+      </SettingsSection>
 
       <MembersSettings />
       {workspace.dealsEnabled ? (
@@ -58,6 +66,37 @@ export function GeneralSettings() {
           ) : null}
         </SettingsCard>
       </SettingsSection>
-    </SettingsPage>
+    </>
+  );
+}
+
+const THEME_OPTIONS: {
+  value: ThemePreference;
+  label: string;
+  Icon: typeof SunIcon;
+}[] = [
+  { value: "system", label: "System", Icon: MonitorIcon },
+  { value: "light", label: "Light", Icon: SunIcon },
+  { value: "dark", label: "Dark", Icon: MoonIcon },
+];
+
+/** System / Light / Dark, as OpenSEO's Appearance setting. */
+function ThemeSeg() {
+  const { themePreference, setThemePreference } = useThemePreference();
+  return (
+    <Seg
+      label="Theme"
+      value={themePreference}
+      onChange={setThemePreference}
+      options={THEME_OPTIONS.map(({ value, label, Icon }) => ({
+        value,
+        label: (
+          <span className="o-ws-seg-opt">
+            <Icon aria-hidden />
+            {label}
+          </span>
+        ),
+      }))}
+    />
   );
 }

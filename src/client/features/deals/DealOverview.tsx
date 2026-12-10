@@ -72,7 +72,7 @@ export function DealOverview({
     <>
       <SheetSection title="Stage">
         <StageStepper dealId={deal.id} stage={deal.stage} />
-        <dl className="mt-3 space-y-1 text-sm">
+        <dl className="mt-1">
           <Property label="Opened">
             <LocalDateTime date={deal.createdAt} />
           </Property>
@@ -186,9 +186,9 @@ export function DealOverview({
 
 function Property({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className={`${PROPERTY_ROW} items-center`}>
+    <div className={PROPERTY_ROW}>
       <dt className={PROPERTY_LABEL}>{label}</dt>
-      <dd className="min-w-0 px-2">{children}</dd>
+      <dd className="o-crm-prop-text">{children}</dd>
     </div>
   );
 }
@@ -202,9 +202,9 @@ function ReportedValue({ deal, currency }: { deal: Deal; currency: string }) {
   const counted =
     deal.baseAmount !== null && deal.baseCurrency === deal.reportingCurrency;
   return (
-    <div className={`${PROPERTY_ROW} min-h-8 items-center`}>
+    <div className={PROPERTY_ROW}>
       <span className={PROPERTY_LABEL}>In {deal.reportingCurrency}</span>
-      <span className="truncate px-2 text-sm text-muted-foreground">
+      <span className="o-crm-prop-text o-crm-prop-quiet">
         {counted && deal.baseAmount !== null ? (
           <span
             className="tabular-nums"

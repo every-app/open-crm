@@ -81,7 +81,7 @@ export function WorkspaceForm({
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col gap-4">
+      <form.Form className="o-crm-auth-form">
         <form.AppField name="name">
           {(field) => (
             <field.TextField
@@ -106,7 +106,7 @@ export function WorkspaceForm({
             />
           )}
         </form.AppField>
-        <div>
+        <div className="o-crm-auth-foot">
           <form.SubmitButton>{submitLabel}</form.SubmitButton>
         </div>
       </form.Form>

@@ -1,16 +1,13 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import {
-  ChevronDown,
-  ListFilterIcon,
-  Search,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+  FunnelSimpleIcon,
+  MagnifyingGlassIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import { RowCheckbox } from "@/client/components/table/RowCheckbox";
 import { filterSummary } from "@/client/components/table/filterSummary";
-import { Badge } from "@/client/components/ui/badge";
-import { Button } from "@/client/components/ui/button";
+import { FilterChip } from "@/client/components/optic";
 import { ComboboxList } from "@/client/components/ui/combobox";
 import {
   DropdownMenu,
@@ -24,13 +21,13 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
-import { Spinner } from "@/client/components/ui/spinner";
+import { Spinner } from "@/client/components/optic";
 import { useIsMobile } from "@/client/hooks/use-mobile";
 import type { FacetCounts } from "@/types/schemas/records";
 
-// A list's filters: one "Filters" menu above its rows, each filter a submenu
-// of its values, and a row of tokens under the toolbar for the ones that are
-// set, each removable.
+// A list's filters, in its panel head as in Optic: a chip for each filter
+// that is set (click it to change it, × to remove it), then the Filter menu,
+// each filter a submenu of its values.
 
 export type FilterOption = { value: string; label: string };
 
@@ -57,7 +54,7 @@ export type ListFilter = {
   /** Unique within the list. */
   key: string;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   options: FilterOption[];
   value: string[];
   onChange: (next: string[]) => void;
@@ -108,9 +105,12 @@ export function MenuSearchInput({
   return (
     <div className="flex items-center gap-2 border-b border-border px-3">
       {searching ? (
-        <Spinner className="size-4 shrink-0 text-muted-foreground" />
+        <Spinner />
       ) : (
-        <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <MagnifyingGlassIcon
+          aria-hidden
+          className="size-4 shrink-0 text-muted-foreground"
+        />
       )}
       <ComboboxPrimitive.Input
         autoFocus
@@ -130,9 +130,8 @@ function labelOf(filter: ListFilter, value: string): string {
 }
 
 /**
- * The toolbar's "Filters" button, with how many filters are set, opening
- * the list's filters (the custom fields' under their own heading) and a way
- * to clear them all.
+ * The set filters' chips, then the Filter button, opening the list's filters
+ * (the custom fields' under their own heading) and a way to clear them all.
  */
 export function FiltersMenu({
   filters,
@@ -157,34 +156,46 @@ export function FiltersMenu({
     />
   );
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-        <ListFilterIcon data-icon="inline-start" />
-        Filters
-        {active > 0 ? (
-          <Badge size="sm" className="min-w-4 px-1 tabular-nums">
-            {active}
-          </Badge>
-        ) : null}
-        <ChevronDown data-icon="inline-end" className="text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-52">
-        {own.map(submenu)}
-        {custom.length > 0 ? (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Custom fields</DropdownMenuLabel>
-              {custom.map(submenu)}
-            </DropdownMenuGroup>
-          </>
-        ) : null}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={active === 0} onClick={onClear}>
-          Clear
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="o-filters">
+      {filters.filter(isSet).map((filter) => (
+        <FilterChip
+          key={filter.key}
+          name={
+            filter.bare ? undefined : `${filter.label} ${filter.verb ?? "is"}`
+          }
+          value={filterSummary(
+            filter.value.map((value) => labelOf(filter, value)),
+          )}
+          onEdit={() => setOpen(true)}
+          onRemove={() => filter.onChange([])}
+          removeLabel={`Clear ${filter.label.toLowerCase()}`}
+        />
+      ))}
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger
+          render={<button type="button" className="o-btn o-btn-quiet o-sm" />}
+        >
+          <FunnelSimpleIcon aria-hidden />
+          {active > 0 ? "Edit filters" : "Filter"}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-52">
+          {own.map(submenu)}
+          {custom.length > 0 ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Custom fields</DropdownMenuLabel>
+                {custom.map(submenu)}
+              </DropdownMenuGroup>
+            </>
+          ) : null}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem disabled={active === 0} onClick={onClear}>
+            Clear
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }
 
@@ -313,57 +324,5 @@ function FilterOptions({
         )}
       </ComboboxList>
     </ComboboxPrimitive.Root>
-  );
-}
-
-/**
- * Under the toolbar while any filter is set: one token per set filter,
- * "<Filter> is <values>", each with a way to remove it, and "Clear" for
- * them all.
- */
-export function FilterTokens({
-  filters,
-  onClear,
-}: {
-  filters: ListFilter[];
-  onClear: () => void;
-}) {
-  const set = filters.filter(isSet);
-  if (set.length === 0) return null;
-  return (
-    <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
-      {set.map((filter) => (
-        <span
-          key={filter.key}
-          className="inline-flex h-6.5 max-w-full items-center gap-0.5 rounded-md border border-primary/15 bg-primary/[0.07] pr-0.5 pl-2 text-[0.8rem]"
-        >
-          <span className="min-w-0 truncate">
-            {filter.bare ? null : (
-              <span className="text-muted-foreground">
-                {filter.label} {filter.verb ?? "is"}{" "}
-              </span>
-            )}
-            {filterSummary(filter.value.map((value) => labelOf(filter, value)))}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={`Clear ${filter.label.toLowerCase()}`}
-            className="size-5 text-muted-foreground hover:bg-primary/10"
-            onClick={() => filter.onChange([])}
-          >
-            <X />
-          </Button>
-        </span>
-      ))}
-      <Button
-        variant="ghost"
-        size="xs"
-        className="text-[0.8rem] font-normal text-muted-foreground"
-        onClick={onClear}
-      >
-        Clear
-      </Button>
-    </div>
   );
 }

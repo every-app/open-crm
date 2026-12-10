@@ -1,14 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { QueryError } from "@/client/components/QueryState";
+import { Btn, btnClass } from "@/client/components/optic";
 import {
   SettingsCard,
-  SettingsPage,
   SettingsRow,
   SettingsSection,
 } from "@/client/components/SettingsSection";
-import { Button } from "@/client/components/ui/button";
-import { Skeleton } from "@/client/components/ui/skeleton";
 import { EnrichmentSettings } from "@/client/features/enrichment/EnrichmentSettings";
 import { useConnect } from "@/client/features/mailbox/ConnectedMailbox";
 import {
@@ -45,7 +43,7 @@ export function ConnectionsOverview() {
   });
 
   return (
-    <SettingsPage title="Connections">
+    <>
       <SettingsSection title="Email and calendar" description={STORED}>
         {mailbox.isError ? (
           <QueryError
@@ -73,7 +71,7 @@ export function ConnectionsOverview() {
       </SettingsSection>
       <EnrichmentSettings />
       <ApiSettings />
-    </SettingsPage>
+    </>
   );
 }
 
@@ -92,8 +90,8 @@ function ConnectionRow({
   return (
     <SettingsRow
       label={
-        <span className="flex items-center gap-2.5">
-          <Logo className="size-4 shrink-0" />
+        <span className="o-crm-ws-logo-label">
+          <Logo aria-hidden />
           {COPY[provider].title}
         </span>
       }
@@ -104,29 +102,30 @@ function ConnectionRow({
           {/* Connecting goes through the gateway, so only once it offers the provider. */}
           {status.ready &&
           (!status.connection || status.connection.needsReconnect) ? (
-            <Button
-              variant={status.connection ? "default" : "outline"}
+            <Btn
+              variant={status.connection ? "primary" : "secondary"}
+              size="sm"
               pending={connect.isPending}
               onClick={() => connect.mutate()}
             >
               {status.connection ? "Reconnect" : "Connect"}
-            </Button>
+            </Btn>
           ) : null}
           {/* The provider's page: the mailbox's settings, or, while the
               gateway holds no client, the setup command for an owner or
               admin and a sentence naming what an admin sets for a member. */}
           {status.connection || !status.ready ? (
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link to={PAGES[provider]} />}
-            >
+            <Link to={PAGES[provider]} className={btnClass("secondary", "sm")}>
               {status.ready ? "Manage" : canManage ? "Set up" : "Details"}
-            </Button>
+            </Link>
           ) : null}
         </>
       ) : (
-        <Skeleton className="h-5 w-24" />
+        // As tall as the status and button that replace it, so the rows hold.
+        <span
+          className="o-ghost"
+          style={{ width: 120, height: "var(--o-h-sm)" }}
+        />
       )}
     </SettingsRow>
   );

@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { SettingsRow } from "@/client/components/SettingsSection";
-import { Switch } from "@/client/components/ui/switch";
+import { Switch } from "@/client/components/optic";
 import { workspaceQueryOptions } from "@/client/features/workspace/workspaceQueries";
 import { setDealsEnabled } from "@/serverFunctions/workspace";
 

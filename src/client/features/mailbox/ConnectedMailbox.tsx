@@ -2,18 +2,19 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { sortBy } from "remeda";
 import { useNavigate } from "@tanstack/react-router";
-import { ExternalLink, TriangleAlert } from "lucide-react";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
-import { SettingsCard, SettingsRow } from "@/client/components/SettingsSection";
 import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from "@/client/components/ui/alert";
-import { Button } from "@/client/components/ui/button";
-import { Switch } from "@/client/components/ui/switch";
+  Btn,
+  btnClass,
+  ConfirmAction,
+  Switch,
+} from "@/client/components/optic";
+import {
+  SettingsCard,
+  SettingsRow,
+  SettingsSection,
+} from "@/client/components/SettingsSection";
 import {
   COPY,
   REVOKED,
@@ -25,6 +26,7 @@ import { connectionsQueryOptions } from "@/client/features/mailbox/mailboxQuerie
 import { ProviderSetup } from "@/client/features/mailbox/ProviderSetup";
 import { RelativeTime } from "@/client/features/records/LocalDateTime";
 import { DangerRow, DangerZone } from "@/client/features/settings/DangerZone";
+import { Note } from "@/client/features/settings/layout";
 import type { MailboxProvider, SyncSource } from "@/shared/mailbox";
 import {
   checkConnectionNow,
@@ -201,85 +203,82 @@ export function ConnectedMailbox({
 
   return (
     <>
-      <div className="space-y-3">
-        {!status.ready ? (
-          <ProviderSetup status={status} variant="warning" />
-        ) : connection.needsReconnect ? (
-          <Alert key={insistence} variant="destructive" className={attention}>
-            <TriangleAlert aria-hidden />
-            <AlertTitle>Reconnect {copy.name}</AlertTitle>
-            <AlertDescription>
+      {!status.ready ? (
+        <ProviderSetup status={status} variant="warning" />
+      ) : connection.needsReconnect ? (
+        <div key={insistence} className={attention}>
+          <Note tone="bad">
+            <p className="o-crm-note-title">Reconnect {copy.name}</p>
+            <p>
               Connect your account again through Every App so new email and
               meetings can keep syncing.
-            </AlertDescription>
-          </Alert>
-        ) : (
-          failing.map((source) => {
-            const { summary, title, url } = explain(
-              provider,
-              source.lastError ?? `${copy.name} needs reconnecting.`,
-            );
-            return (
-              <Alert
-                key={`${source.source}-${insistence}`}
-                variant="destructive"
-                className={attention}
-              >
-                <TriangleAlert aria-hidden />
-                <AlertTitle>{title}</AlertTitle>
-                <AlertDescription>
-                  {summary}
-                  <details className="mt-2">
-                    <summary className="cursor-pointer">
-                      Technical details
-                    </summary>
-                    <p className="mt-2 break-words">
-                      {source.lastError ?? `${copy.name} needs reconnecting.`}
-                    </p>
-                  </details>
-                </AlertDescription>
-                {url ? (
-                  <AlertAction>
-                    <Button
-                      variant="outline"
-                      size="xs"
-                      nativeButton={false}
-                      render={<a href={url} target="_blank" rel="noreferrer" />}
+            </p>
+          </Note>
+        </div>
+      ) : (
+        failing.map((source) => {
+          const { summary, title, url } = explain(
+            provider,
+            source.lastError ?? `${copy.name} needs reconnecting.`,
+          );
+          return (
+            <div key={`${source.source}-${insistence}`} className={attention}>
+              <Note
+                tone="bad"
+                action={
+                  url ? (
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={btnClass("secondary", "sm")}
                     >
                       Resolve
-                      <ExternalLink data-icon="inline-end" aria-hidden />
-                    </Button>
-                  </AlertAction>
-                ) : null}
-              </Alert>
-            );
-          })
-        )}
-        <SettingsCard>
-          <SettingsRow
-            label={connection.accountEmail}
-            description={
-              quiet ? (
-                lastSyncedAt ? (
-                  <>
-                    Last checked <RelativeTime date={lastSyncedAt} />
-                  </>
-                ) : (
-                  "Not checked yet"
-                )
-              ) : undefined
-            }
-          >
+                      <ArrowSquareOutIcon aria-hidden />
+                    </a>
+                  ) : null
+                }
+              >
+                <p className="o-crm-note-title">{title}</p>
+                <p>{summary}</p>
+                <details className="o-crm-note-more">
+                  <summary>Technical details</summary>
+                  <p>
+                    {source.lastError ?? `${copy.name} needs reconnecting.`}
+                  </p>
+                </details>
+              </Note>
+            </div>
+          );
+        })
+      )}
+      <SettingsSection
+        title={connection.accountEmail}
+        description={
+          quiet ? (
+            lastSyncedAt ? (
+              <>
+                Last checked <RelativeTime date={lastSyncedAt} />
+              </>
+            ) : (
+              "Not checked yet"
+            )
+          ) : undefined
+        }
+        action={
+          <>
             {!status.ready ? null : needsReconnect ? (
-              <Button
+              <Btn
+                variant="primary"
+                size="sm"
                 pending={connect.isPending}
                 onClick={() => connect.mutate()}
               >
                 Reconnect
-              </Button>
+              </Btn>
             ) : requiresAdmin ? null : (
-              <Button
-                variant="outline"
+              <Btn
+                size="sm"
                 pending={checkNow.isPending || syncing}
                 onClick={() => checkNow.mutate()}
               >
@@ -288,17 +287,21 @@ export function ConnectedMailbox({
                   : failing.length
                     ? "Retry sync"
                     : "Check now"}
-              </Button>
+              </Btn>
             )}
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<a href={copy.manage} target="_blank" rel="noreferrer" />}
+            <a
+              href={copy.manage}
+              target="_blank"
+              rel="noreferrer"
+              className={btnClass("secondary", "sm")}
             >
               {copy.manageLabel}
-              <ExternalLink data-icon="inline-end" aria-hidden />
-            </Button>
-          </SettingsRow>
+              <ArrowSquareOutIcon aria-hidden />
+            </a>
+          </>
+        }
+      >
+        <SettingsCard>
           {connection.sources.map((source) => {
             const sourceCopy = SOURCES[source.source];
             const id = `auto-create-${source.source}`;
@@ -321,19 +324,19 @@ export function ConnectedMailbox({
                     }
                   />
                 ) : status.ready ? (
-                  <Button
-                    variant="outline"
+                  <Btn
+                    size="sm"
                     pending={connect.isPending}
                     onClick={() => connect.mutate()}
                   >
                     Allow
-                  </Button>
+                  </Btn>
                 ) : null}
               </SettingsRow>
             );
           })}
         </SettingsCard>
-      </div>
+      </SettingsSection>
 
       <DangerZone>
         <DangerRow
@@ -353,28 +356,26 @@ export function ConnectedMailbox({
       </DangerZone>
 
       {confirming === "purge" ? (
-        <ConfirmDialog
+        <ConfirmAction
           title="Delete synced data?"
           confirmLabel="Delete"
-          destructive
           pending={purge.isPending}
           onConfirm={() => purge.mutate()}
           onClose={() => setConfirming(null)}
         >
           Nothing deleted here comes back.
-        </ConfirmDialog>
+        </ConfirmAction>
       ) : null}
       {confirming === "revoke" ? (
-        <ConfirmDialog
+        <ConfirmAction
           title={`${copy.revoke}?`}
           confirmLabel={copy.revokeAction}
-          destructive
           pending={revoke.isPending}
           onConfirm={() => revoke.mutate()}
           onClose={() => setConfirming(null)}
         >
           {REVOKED}
-        </ConfirmDialog>
+        </ConfirmAction>
       ) : null}
     </>
   );

@@ -1,7 +1,5 @@
 import { cn } from "cn";
-import { Badge } from "@/client/components/ui/badge";
-import { Label } from "@/client/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/client/components/ui/radio-group";
+import { DataGrid, Seg, type GridColumn } from "@/client/components/optic";
 import {
   Select,
   SelectContent,
@@ -9,14 +7,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
 import type { importRecords } from "@/serverFunctions/imports";
 import type { FieldEntity } from "@/shared/crm-enums";
 import type { ImportDuplicates, ImportOutcome } from "@/shared/imports";
@@ -40,13 +30,6 @@ const OUTCOME_LABELS: Record<ImportOutcome, string> = {
   skipped: "Skip",
   failed: "Error",
 };
-
-const OUTCOME_BADGES = {
-  created: "success",
-  updated: "soft",
-  skipped: "secondary",
-  failed: "destructive",
-} as const;
 
 const REPORT_LABELS: Record<ImportOutcome, string> = {
   created: "Added",
@@ -73,46 +56,59 @@ export function ColumnMapping({
   targets: Target[];
   onChange: (mapping: (string | null)[]) => void;
 }) {
+  const columns: GridColumn<number>[] = [
+    {
+      id: "column",
+      header: "Column",
+      width: "minmax(120px, 1fr)",
+      cell: (column) => (
+        <span className="o-crm-strong">{csv.headers[column]}</span>
+      ),
+    },
+    {
+      id: "first",
+      header: "First value",
+      width: "minmax(120px, 1fr)",
+      hideBelow: 520,
+      cell: (column) => (
+        <span className="o-crm-import-muted">
+          {csv.rows.find((row) => row[column])?.[column] ?? "—"}
+        </span>
+      ),
+    },
+    {
+      id: "target",
+      header: "Import into",
+      width: "232px",
+      cell: (column) => (
+        <TargetSelect
+          label={`Import the ${csv.headers[column]} column into`}
+          value={mapping[column] ?? null}
+          targets={targets}
+          taken={mapping}
+          onChange={(target) =>
+            onChange(
+              mapping.map((value, index) =>
+                index === column
+                  ? target
+                  : value === target && target !== null
+                    ? null
+                    : value,
+              ),
+            )
+          }
+        />
+      ),
+    },
+  ];
   return (
-    <div className="max-h-[45vh] overflow-y-auto rounded-lg border border-border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Column</TableHead>
-            <TableHead>First value</TableHead>
-            <TableHead className="w-64">Import into</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {csv.headers.map((header, column) => (
-            <TableRow key={`${header}-${column}`}>
-              <TableCell className="font-medium">{header}</TableCell>
-              <TableCell className="max-w-48 truncate text-muted-foreground">
-                {csv.rows.find((row) => row[column])?.[column] ?? "—"}
-              </TableCell>
-              <TableCell>
-                <TargetSelect
-                  label={`Import the ${header} column into`}
-                  value={mapping[column] ?? null}
-                  targets={targets}
-                  taken={mapping}
-                  onChange={(target) =>
-                    onChange(
-                      mapping.map((value, index) =>
-                        index === column
-                          ? target
-                          : value === target && target !== null
-                            ? null
-                            : value,
-                      ),
-                    )
-                  }
-                />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <div className="o-crm-import-box">
+      <DataGrid
+        label="Columns to import"
+        columns={columns}
+        rows={csv.headers.map((_, column) => column)}
+        getRowId={(column) => `${csv.headers[column]}-${column}`}
+      />
     </div>
   );
 }
@@ -133,22 +129,14 @@ export function ImportReport({
   total: number;
 }) {
   return (
-    <div className="space-y-3">
-      <dl className="grid grid-cols-4 gap-3">
+    <>
+      <dl className="o-crm-import-totals">
         {(["created", "updated", "skipped", "failed"] as const).map(
           (outcome) => (
-            <div
-              key={outcome}
-              className="rounded-lg border border-border px-3 py-2"
-            >
-              <dt className="text-xs text-muted-foreground">
-                {REPORT_LABELS[outcome]}
-              </dt>
+            <div key={outcome}>
+              <dt>{REPORT_LABELS[outcome]}</dt>
               <dd
-                className={cn(
-                  "text-lg font-semibold tabular-nums",
-                  outcome === "failed" && failed > 0 && "text-destructive",
-                )}
+                data-bad={outcome === "failed" && failed > 0 ? "" : undefined}
               >
                 {totals[outcome].toLocaleString()}
               </dd>
@@ -157,13 +145,13 @@ export function ImportReport({
         )}
       </dl>
       {stoppedAt !== null ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="o-crm-import-muted">
           {error ? `${error} ` : null}
           Stopped after {stoppedAt.toLocaleString()} of {total.toLocaleString()}{" "}
           rows. Run it again with the same file; nothing is added twice.
         </p>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -193,7 +181,7 @@ function TargetSelect({
       value={value ?? SKIP}
       onValueChange={(next) => onChange(!next || next === SKIP ? null : next)}
     >
-      <SelectTrigger size="sm" className="w-full" aria-label={label}>
+      <SelectTrigger className="o-crm-import-target" aria-label={label}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -203,7 +191,7 @@ function TargetSelect({
               className={cn(
                 item.value !== value &&
                   taken.includes(item.value) &&
-                  "text-muted-foreground",
+                  "o-crm-import-muted",
               )}
             >
               {item.label}
@@ -215,6 +203,11 @@ function TargetSelect({
   );
 }
 
+const DUPLICATE_OPTIONS: { value: ImportDuplicates; label: string }[] = [
+  { value: "skip", label: "Skip" },
+  { value: "update", label: "Update" },
+];
+
 export function ImportOptions({
   entity,
   duplicates,
@@ -225,27 +218,28 @@ export function ImportOptions({
   onDuplicatesChange: (value: ImportDuplicates) => void;
 }) {
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">Duplicates</legend>
-      <p className="text-xs text-muted-foreground">{DUPLICATE_RULES[entity]}</p>
-      <RadioGroup
-        value={duplicates}
-        onValueChange={(value) =>
-          onDuplicatesChange(value === "update" ? "update" : "skip")
-        }
-      >
-        <Label className="flex items-center gap-2 text-sm font-normal">
-          <RadioGroupItem value="skip" />
-          Skip
-        </Label>
-        <Label className="flex items-center gap-2 text-sm font-normal">
-          <RadioGroupItem value="update" />
-          Update (blank cells change nothing)
-        </Label>
-      </RadioGroup>
-    </fieldset>
+    <div className="o-crm-import-field">
+      <div>
+        <p className="o-crm-strong">Duplicates</p>
+        <p className="o-crm-import-muted">{DUPLICATE_RULES[entity]}</p>
+      </div>
+      <div className="o-ws-fit">
+        <Seg
+          size="sm"
+          label="Duplicates"
+          value={duplicates}
+          onChange={onDuplicatesChange}
+          options={DUPLICATE_OPTIONS}
+        />
+      </div>
+      {duplicates === "update" ? (
+        <p className="o-crm-import-muted">Blank cells change nothing.</p>
+      ) : null}
+    </div>
   );
 }
+
+type PreviewRow = { line: number; values: Record<string, string> };
 
 export function PreviewTable({
   rows,
@@ -253,7 +247,7 @@ export function PreviewTable({
   results,
   error,
 }: {
-  rows: { line: number; values: Record<string, string> }[];
+  rows: PreviewRow[];
   headers: Target[];
   results: RowResult[] | null;
   error: string | null;
@@ -262,59 +256,56 @@ export function PreviewTable({
     rows.some((row) => row.values[target.id]),
   );
   const byLine = new Map(results?.map((result) => [result.line, result]));
+  const columns: GridColumn<PreviewRow>[] = [
+    {
+      id: "line",
+      header: "Row",
+      width: "56px",
+      align: "end",
+      cell: (row) => <span className="o-crm-import-muted">{row.line}</span>,
+    },
+    {
+      id: "result",
+      header: "Result",
+      width: "minmax(120px, 200px)",
+      cell: (row) => {
+        const result = byLine.get(row.line);
+        if (!result) return <span className="o-crm-import-muted">—</span>;
+        if (result.outcome !== "failed") return OUTCOME_LABELS[result.outcome];
+        return (
+          <span className="o-crm-import-error">
+            <span className="o-ws-status" data-tone="bad">
+              {OUTCOME_LABELS[result.outcome]}
+            </span>
+            {result.error ? <span>{result.error}</span> : null}
+          </span>
+        );
+      },
+    },
+    ...shown.map(
+      (target): GridColumn<PreviewRow> => ({
+        id: target.id,
+        header: target.label,
+        width: "minmax(120px, 1fr)",
+        cell: (row) => row.values[target.id] ?? "",
+      }),
+    ),
+  ];
   return (
-    <div className="space-y-2">
+    <>
       {error ? (
-        <p className="text-sm text-destructive">{error}</p>
+        <p className="o-crm-import-bad">{error}</p>
       ) : results ? null : (
-        <p className="text-sm text-muted-foreground">Checking…</p>
+        <p className="o-crm-import-muted">Checking…</p>
       )}
-      <div className="max-h-[45vh] overflow-auto rounded-lg border border-border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-12">Row</TableHead>
-              <TableHead className="w-48">Result</TableHead>
-              {shown.map((target) => (
-                <TableHead key={target.id}>{target.label}</TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row) => {
-              const result = byLine.get(row.line);
-              return (
-                <TableRow key={row.line}>
-                  <TableCell className="text-muted-foreground tabular-nums">
-                    {row.line}
-                  </TableCell>
-                  <TableCell className="whitespace-normal">
-                    {result ? (
-                      <span className="flex flex-col items-start gap-1">
-                        <Badge variant={OUTCOME_BADGES[result.outcome]}>
-                          {OUTCOME_LABELS[result.outcome]}
-                        </Badge>
-                        {result.error ? (
-                          <span className="text-xs text-destructive">
-                            {result.error}
-                          </span>
-                        ) : null}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </TableCell>
-                  {shown.map((target) => (
-                    <TableCell key={target.id} className="max-w-48 truncate">
-                      {row.values[target.id] ?? ""}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+      <div className="o-crm-import-box">
+        <DataGrid
+          label="The first rows, as they would import"
+          columns={columns}
+          rows={rows}
+          getRowId={(row) => String(row.line)}
+        />
       </div>
-    </div>
+    </>
   );
 }

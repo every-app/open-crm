@@ -1,20 +1,10 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
+import { Btn } from "@/client/components/optic";
 import { QueryState } from "@/client/components/QueryState";
-import {
-  SettingsCard,
-  SettingsPage,
-  SettingsRow,
-} from "@/client/components/SettingsSection";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/client/components/ui/alert";
-import { Button } from "@/client/components/ui/button";
+import { SettingsCard, SettingsRow } from "@/client/components/SettingsSection";
 import {
   ConnectedMailbox,
   useConnect,
@@ -27,11 +17,9 @@ import {
 } from "@/client/features/mailbox/connectionCopy";
 import { connectionsQueryOptions } from "@/client/features/mailbox/mailboxQueries";
 import { ProviderSetup } from "@/client/features/mailbox/ProviderSetup";
-import {
-  ConnectionBadge,
-  TitleWithStatus,
-} from "@/client/features/settings/ConnectionStatus";
+import { ConnectionBadge } from "@/client/features/settings/ConnectionStatus";
 import { PROVIDER_LOGOS } from "@/client/features/settings/brandLogos";
+import { Note, WorkspacePage } from "@/client/features/settings/layout";
 import type { ConnectError, MailboxProvider } from "@/shared/mailbox";
 
 // Settings → Connections → Google or Microsoft (the CRM's provider pages):
@@ -73,25 +61,14 @@ export function MailboxConnectionPage({
   }, [connected, copy.name, navigate]);
 
   return (
-    <SettingsPage
-      title={
-        <TitleWithStatus
-          status={
-            entry ? <ConnectionBadge state={mailboxState(entry)} /> : null
-          }
-        >
-          {copy.title}
-        </TitleWithStatus>
-      }
-      backLink={
-        <Link
-          to="/settings/connections"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
+    <WorkspacePage
+      title={copy.title}
+      parent={
+        <Link to="/settings/connections" className="o-crumb-link">
           Connections
         </Link>
       }
+      meta={entry ? <ConnectionBadge state={mailboxState(entry)} /> : null}
     >
       <QueryState
         query={query}
@@ -102,13 +79,12 @@ export function MailboxConnectionPage({
             <>
               {/* A connect or a reconnect that came back without it. */}
               {error ? (
-                <Alert variant="destructive">
-                  <TriangleAlert aria-hidden />
-                  <AlertTitle>{copy.name} did not finish connecting</AlertTitle>
-                  <AlertDescription>
-                    {connectErrorCopy(provider, error)}
-                  </AlertDescription>
-                </Alert>
+                <Note tone="bad">
+                  <p className="o-crm-note-title">
+                    {copy.name} did not finish connecting
+                  </p>
+                  <p>{connectErrorCopy(provider, error)}</p>
+                </Note>
               ) : null}
               {entry.connection ? (
                 <ConnectedMailbox
@@ -122,7 +98,7 @@ export function MailboxConnectionPage({
           ) : null
         }
       </QueryState>
-    </SettingsPage>
+    </WorkspacePage>
   );
 }
 
@@ -135,10 +111,14 @@ function NotConnected({ status }: { status: ProviderStatus }) {
   return (
     <SettingsCard>
       <SettingsRow label={copy.connect} description={copy.stored}>
-        <Button pending={connect.isPending} onClick={() => connect.mutate()}>
-          {connect.isPending ? null : <Logo data-icon="inline-start" />}
+        <Btn
+          variant="primary"
+          pending={connect.isPending}
+          icon={<Logo aria-hidden />}
+          onClick={() => connect.mutate()}
+        >
           Connect
-        </Button>
+        </Btn>
       </SettingsRow>
     </SettingsCard>
   );

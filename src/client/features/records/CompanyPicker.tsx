@@ -1,7 +1,5 @@
 import { useEffect, useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { cn } from "cn";
-import { buttonVariants } from "@/client/components/ui/button";
 import {
   Combobox,
   ComboboxContent,
@@ -12,7 +10,7 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from "@/client/components/ui/combobox";
-import { Spinner } from "@/client/components/ui/spinner";
+import { Spinner } from "@/client/components/optic";
 import { companyOptionsQueryOptions } from "@/client/features/companies/companyQueries";
 import {
   PROPERTY_CONTROL,
@@ -162,14 +160,7 @@ export function InlineCompanyField({
           filter={null}
           disabled={saving}
         >
-          <ComboboxTrigger
-            id={id}
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              PROPERTY_CONTROL,
-              "min-w-0 flex-1 justify-between data-placeholder:text-muted-foreground",
-            )}
-          >
+          <ComboboxTrigger id={id} className={PROPERTY_CONTROL}>
             <span className="truncate">
               <ComboboxValue placeholder={NO_COMPANY.name} />
             </span>
@@ -196,7 +187,7 @@ export function InlineCompanyField({
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
-        {saving ? <Spinner className="size-3.5" /> : null}
+        {saving ? <Spinner size="xs" /> : null}
       </div>
     </PropertyRow>
   );

@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ListChecks, Plus } from "lucide-react";
+import { AlarmIcon, ListChecksIcon, PlusIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { EmptyState } from "@/client/components/EmptyState";
 import { QueryError } from "@/client/components/QueryState";
 import { Button } from "@/client/components/ui/button";
+import { DashPanel } from "@/client/features/dashboard/parts";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/client/components/ui/card";
-import { Skeleton } from "@/client/components/ui/skeleton";
+  DONE_STAGE_COLOR,
+  DROPPED_STAGE_COLOR,
+  OPEN_STAGE_COLORS,
+} from "@/client/features/deals/stageColors";
 import { CreateListDialog } from "@/client/features/lists/ListDialog";
 import { LIST_DOT } from "@/client/features/lists/listColors";
 import { listsQueryOptions } from "@/client/features/lists/listQueries";
@@ -22,63 +21,61 @@ import type { ListSummary } from "@/server/features/lists/services/ListService";
 // is Due, each opening the list in the contacts or companies page. With no
 // list yet, the way to make the first.
 
-/** Open stages darken along the way; done is green, dropped fades out. */
-const OPEN_SHADES = [
-  "bg-chart-1/35",
-  "bg-chart-1/55",
-  "bg-chart-1/75",
-  "bg-chart-1",
-];
-
-function stageShade(stage: ListSummary["stages"][number], openIndex: number) {
-  if (stage.kind === "DONE") return "bg-emerald-500";
-  if (stage.kind === "DROPPED") return "bg-muted-foreground/30";
-  return OPEN_SHADES[Math.min(openIndex, OPEN_SHADES.length - 1)];
+/** A list's stages in the deal stages' colours: open stages take the four
+ * hues in order (a fifth starts them again), done is green, dropped grey. */
+function stageColor(stage: ListSummary["stages"][number], openIndex: number) {
+  if (stage.kind === "DONE") return DONE_STAGE_COLOR;
+  if (stage.kind === "DROPPED") return DROPPED_STAGE_COLOR;
+  return OPEN_STAGE_COLORS[openIndex % OPEN_STAGE_COLORS.length];
 }
 
-export function ListsCard() {
+export function ListsCard({ wide = false }: { wide?: boolean }) {
   const lists = useQuery(listsQueryOptions());
   const [creating, setCreating] = useState(false);
   return (
-    <Card className="min-w-0">
-      <CardHeader>
-        <CardTitle>Lists</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {lists.isError ? (
-          <QueryError
-            error={lists.error}
-            fallback="The lists could not be loaded."
-            onRetry={() => void lists.refetch()}
-            isRetrying={lists.isFetching}
-          />
-        ) : !lists.data ? (
-          <Skeleton className="h-24" />
-        ) : lists.data.length === 0 ? (
-          <EmptyState
-            variant="plain"
-            size="sm"
-            icon={ListChecks}
-            title="No lists yet"
-            action={
-              <Button size="sm" onClick={() => setCreating(true)}>
-                <Plus data-icon="inline-start" />
-                New list
-              </Button>
-            }
-          />
-        ) : (
-          <ul className="divide-y divide-border">
-            {lists.data.map((list) => (
-              <ListRow key={list.id} list={list} />
-            ))}
-          </ul>
-        )}
-      </CardContent>
+    <DashPanel id="lists" title="Lists" wide={wide}>
+      {/* A message brings its own padding, so it sits in the panel itself. */}
+      {lists.isError ? (
+        <QueryError
+          error={lists.error}
+          fallback="The lists could not be loaded."
+          onRetry={() => void lists.refetch()}
+          isRetrying={lists.isFetching}
+        />
+      ) : lists.data?.length === 0 ? (
+        <EmptyState
+          compact
+          icon={ListChecksIcon}
+          title="No lists yet"
+          description="A list takes contacts or companies through stages and shows who's due a follow-up."
+          action={
+            <Button size="sm" onClick={() => setCreating(true)}>
+              <PlusIcon data-icon="inline-start" />
+              New list
+            </Button>
+          }
+        />
+      ) : (
+        <div className="o-dash-body">
+          {!lists.data ? (
+            <div className="o-crm-timeline-loading" aria-hidden>
+              <span className="o-ghost" style={{ width: "40%" }} />
+              <span className="o-ghost" style={{ width: "100%" }} />
+              <span className="o-ghost" style={{ width: "64%" }} />
+            </div>
+          ) : (
+            <ul className="o-crm-dash-list">
+              {lists.data.map((list) => (
+                <ListRow key={list.id} list={list} />
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {creating ? (
         <CreateListDialog onClose={() => setCreating(false)} />
       ) : null}
-    </Card>
+    </DashPanel>
   );
 }
 
@@ -95,11 +92,11 @@ function ListRow({ list }: { list: ListSummary }) {
   let openIndex = 0;
   const stages = list.stages.map((stage) => ({
     ...stage,
-    shade: stageShade(stage, stage.kind === "OPEN" ? openIndex++ : 0),
+    color: stageColor(stage, stage.kind === "OPEN" ? openIndex++ : 0),
   }));
   return (
-    <li className="space-y-2 py-3 text-sm">
-      <div className="flex items-center gap-2">
+    <li className="o-crm-dash-list-row">
+      <div className="o-crm-dash-list-head">
         <span
           aria-hidden
           className={cn("size-2 shrink-0 rounded-full", LIST_DOT[list.color])}
@@ -107,56 +104,54 @@ function ListRow({ list }: { list: ListSummary }) {
         <Link
           to={to}
           search={{ list: list.id }}
-          className="min-w-0 truncate font-medium underline-offset-4 hover:underline"
+          className="o-crm-dash-name o-crm-dash-link"
         >
           {list.name}
         </Link>
-        <span className="text-muted-foreground tabular-nums">
+        <span className="o-crm-dash-quiet o-tnum">
           {list.total.toLocaleString()} {noun}
         </span>
         {list.due > 0 ? (
           <Link
             to={to}
             search={{ list: list.id, listDue: true }}
-            className="ml-auto shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-800 tabular-nums hover:bg-amber-500/25 dark:text-amber-300"
+            className="o-crm-due o-crm-dash-due"
           >
+            <AlarmIcon aria-hidden />
             {list.due.toLocaleString()} due
           </Link>
         ) : null}
       </div>
       {stages.length > 0 && list.total > 0 ? (
         <>
-          <div
-            aria-hidden
-            className="flex h-1.5 overflow-hidden rounded-[2px] bg-muted"
-          >
+          <div aria-hidden className="o-crm-stage-bar">
             {stages.map((stage) =>
               stage.count > 0 ? (
                 <span
                   key={stage.id}
-                  className={cn("h-full", stage.shade)}
+                  className={cn("h-full", stage.color)}
                   style={{ width: `${(stage.count / list.total) * 100}%` }}
                 />
               ) : null,
             )}
           </div>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <ul className="o-crm-stage-legend">
             {stages.map((stage) => (
               <li key={stage.id}>
                 <Link
                   to={to}
                   search={{ list: list.id, stage: [stage.id] }}
-                  className="inline-flex items-center gap-1.5 hover:text-foreground"
+                  className="o-crm-stage-key"
                 >
                   <span
                     aria-hidden
                     className={cn(
                       "size-1.5 shrink-0 rounded-full",
-                      stage.shade,
+                      stage.color,
                     )}
                   />
                   {stage.name}
-                  <span className="text-foreground tabular-nums">
+                  <span className="o-crm-stage-n">
                     {stage.count.toLocaleString()}
                   </span>
                 </Link>
@@ -165,7 +160,7 @@ function ListRow({ list }: { list: ListSummary }) {
             {list.noStage > 0 ? (
               <li>
                 No stage{" "}
-                <span className="text-foreground tabular-nums">
+                <span className="o-crm-stage-n">
                   {list.noStage.toLocaleString()}
                 </span>
               </li>

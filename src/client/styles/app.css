@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./optic.css";
+@import "./optic/workspace.css";
+@import "./optic/auth.css";
+@import "./optic/status.css";
+@import "./optic/dashboard.css";
+@import "./optic/crm.css";
 
 /* shadcn components here are built on Base UI. The shadcn variables below are
    the source of truth for theme colors. */
@@ -37,6 +43,7 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-stage-done: var(--stage-done);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -75,8 +82,8 @@
   --muted-foreground: oklch(20% 0 0 / 60%);
   --accent: oklch(97% 0 0);
   --accent-foreground: oklch(20% 0 0);
-  --destructive: oklch(65% 0.2 25);
-  --success: oklch(65% 0.18 145);
+  --destructive: oklch(51% 0.2 25);
+  --success: oklch(48% 0.15 145);
   --success-foreground: oklch(100% 0 0);
   --warning: oklch(80% 0.15 80);
   --warning-foreground: oklch(25% 0.05 80);
@@ -88,8 +95,14 @@
   --chart-1: oklch(57.5% 0.163 255.5);
   --chart-2: oklch(67.1% 0.175 40.6);
   --chart-3: oklch(66.9% 0.141 162.1);
-  --chart-4: oklch(76.4% 0.161 75.1);
+  /* Amber a step darker than the palette's, so a deal stage in it reaches
+     3:1 on a white panel; same hue. */
+  --chart-4: oklch(63% 0.145 70);
   --chart-5: oklch(71.6% 0.141 357.4);
+  /* A won deal and a list's Done stage. Darker than --success so it stays
+     apart from an orange or amber stage beside it for colour-blind readers
+     (dataviz validator, both themes). */
+  --stage-done: oklch(47% 0.13 150);
   --sidebar: oklch(91% 0 0);
   --sidebar-foreground: oklch(20% 0 0);
   --sidebar-primary: oklch(50% 0.12 262);
@@ -116,7 +129,7 @@
   --muted-foreground: oklch(92% 0 0 / 60%);
   --accent: oklch(28% 0 0);
   --accent-foreground: oklch(92% 0 0);
-  --destructive: oklch(65% 0.2 25);
+  --destructive: oklch(74% 0.16 25);
   --success: oklch(65% 0.18 145);
   --success-foreground: oklch(100% 0 0);
   --warning: oklch(80% 0.15 80);
@@ -131,6 +144,7 @@
   --chart-3: oklch(62.1% 0.128 163.1);
   --chart-4: oklch(67% 0.143 73.2);
   --chart-5: oklch(62.2% 0.171 0.8);
+  --stage-done: oklch(68% 0.13 165);
   --sidebar: oklch(24% 0 0);
   --sidebar-foreground: oklch(92% 0 0);
   --sidebar-primary: oklch(66% 0.12 262);
@@ -197,4 +211,26 @@ html[data-theme="openseo-dark"] {
   --trend-tooltip-bg: oklch(21% 0.01 255 / 0.95);
   --trend-tooltip-border: oklch(40% 0.01 255 / 0.65);
   --trend-tooltip-shadow: oklch(0% 0 0 / 0.35);
+}
+
+/* The OpenCRM lockup: the tree mark and the name, in ink, sized by the
+   brand's height (--o-brand-h) like OpenSEO's wordmark. */
+.o-wordmark-crm {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.32em;
+  height: var(--o-brand-h, 20px);
+  color: var(--o-ink, currentColor);
+  font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: calc(var(--o-brand-h, 20px) * 1.12);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.o-wordmark-crm > svg {
+  height: 100%;
+  width: auto;
+  flex: none;
 }

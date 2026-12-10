@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Briefcase, Building2, Layers, Shapes } from "lucide-react";
+import {
+  BriefcaseIcon,
+  BuildingsIcon,
+  StackIcon,
+  ShapesIcon,
+} from "@phosphor-icons/react";
 import {
   countsFor,
   type ListFilter,
@@ -42,7 +47,7 @@ export function useContactFilters(
     {
       key: "title",
       label: "Title",
-      icon: Briefcase,
+      icon: BriefcaseIcon,
       options: valueOptions(titles),
       counts: titles,
       value: search.title ?? [],
@@ -53,7 +58,7 @@ export function useContactFilters(
     {
       key: "seniority",
       label: "Seniority",
-      icon: Layers,
+      icon: StackIcon,
       options: valueOptions(seniorities),
       counts: seniorities,
       value: search.seniority ?? [],
@@ -64,7 +69,7 @@ export function useContactFilters(
     {
       key: "persona",
       label: "Persona",
-      icon: Shapes,
+      icon: ShapesIcon,
       options: valueOptions(personas),
       counts: personas,
       value: search.persona ?? [],
@@ -125,7 +130,7 @@ function useCompanyFilter(
   return {
     key: "company",
     label: "Company",
-    icon: Building2,
+    icon: BuildingsIcon,
     options,
     counts,
     value,

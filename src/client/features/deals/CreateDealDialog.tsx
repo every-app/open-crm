@@ -1,9 +1,9 @@
 import { useId } from "react";
+import { GlassDialog } from "@/client/components/optic";
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import { FormDialog } from "@/client/components/FormDialog";
 import { everyAppAccountQueryOptions } from "@/client/components/Sidebar";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Button } from "@/client/components/ui/button";
@@ -101,7 +101,7 @@ export function CreateDealDialog({
 
   return (
     <form.AppForm>
-      <FormDialog
+      <GlassDialog
         title="New deal"
         onClose={onClose}
         actions={
@@ -113,7 +113,7 @@ export function CreateDealDialog({
           </>
         }
       >
-        <form.Form id={FORM_ID} className="flex flex-col gap-4">
+        <form.Form id={FORM_ID}>
           <form.AppField name="name">
             {(field) => (
               <field.TextField
@@ -152,7 +152,7 @@ export function CreateDealDialog({
             )}
           </form.AppField>
         </form.Form>
-      </FormDialog>
+      </GlassDialog>
     </form.AppForm>
   );
 }

@@ -1,13 +1,13 @@
 import {
-  ArrowRight,
-  CalendarDays,
-  Mail,
-  MessageSquare,
-  Phone,
-  SquareCheck,
-  WandSparkles,
-  type LucideIcon,
-} from "lucide-react";
+  ArrowRightIcon,
+  CalendarDotsIcon,
+  EnvelopeSimpleIcon,
+  ChatTextIcon,
+  PhoneIcon,
+  CheckSquareIcon,
+  MagicWandIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import { z } from "zod";
 import { DEAL_STAGES, type ActivityType } from "@/shared/crm-enums";
 import { DEAL_STAGE_LABELS } from "@/shared/deal-stages";
@@ -22,15 +22,15 @@ export type ActivityEntry = Awaited<
 
 export const ACTIVITY_PRESENTATION: Record<
   ActivityType,
-  { label: string; icon: LucideIcon }
+  { label: string; icon: Icon }
 > = {
-  NOTE: { label: "Note", icon: MessageSquare },
-  CALL: { label: "Call", icon: Phone },
-  EMAIL: { label: "Email", icon: Mail },
-  MEETING: { label: "Meeting", icon: CalendarDays },
-  TASK: { label: "Task", icon: SquareCheck },
-  STAGE_CHANGE: { label: "Stage change", icon: ArrowRight },
-  ENRICHMENT: { label: "Automated", icon: WandSparkles },
+  NOTE: { label: "Note", icon: ChatTextIcon },
+  CALL: { label: "Call", icon: PhoneIcon },
+  EMAIL: { label: "Email", icon: EnvelopeSimpleIcon },
+  MEETING: { label: "Meeting", icon: CalendarDotsIcon },
+  TASK: { label: "Task", icon: CheckSquareIcon },
+  STAGE_CHANGE: { label: "Stage change", icon: ArrowRightIcon },
+  ENRICHMENT: { label: "Automated", icon: MagicWandIcon },
 };
 
 const stageChangeSchema = z

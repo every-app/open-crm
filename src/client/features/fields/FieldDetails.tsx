@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react";
 import { Coverage, FieldHeader } from "@/client/features/fields/FieldSections";
 import { fieldCoverageQueryOptions } from "@/client/features/fields/fieldQueries";
 import {
@@ -34,7 +34,7 @@ export function FieldDetails({
         coverage={coverage.data}
         onBack={onDone}
       />
-      <div className="flex-1 space-y-6 overflow-y-auto p-4">
+      <div className="o-crm-fields-body">
         <dl className="space-y-6">
           <Row label={KEY_LABEL}>
             <span className="font-mono text-xs">{field.key}</span>
@@ -108,7 +108,7 @@ function Row({
 function Flag({ on }: { on: boolean }) {
   return on ? (
     <>
-      <Check aria-hidden className="inline size-4 text-foreground" />
+      <CheckIcon aria-hidden className="inline size-4 text-foreground" />
       <span className="sr-only">Yes</span>
     </>
   ) : (

@@ -26,8 +26,8 @@ import { Route as AppSettingsTrackingRouteImport } from './routes/_app/settings/
 import { Route as IntegrationsGoogleConnectedRouteImport } from './routes/integrations/google/connected'
 import { Route as IntegrationsMicrosoftConnectedRouteImport } from './routes/integrations/microsoft/connected'
 import { Route as AppSettingsConnectionsIndexRouteImport } from './routes/_app/settings/connections/index'
-import { Route as AppSettingsConnectionsGoogleRouteImport } from './routes/_app/settings/connections/google'
-import { Route as AppSettingsConnectionsMicrosoftRouteImport } from './routes/_app/settings/connections/microsoft'
+import { Route as AppSettingsConnectionsGoogleRouteImport } from './routes/_app/settings_/connections/google'
+import { Route as AppSettingsConnectionsMicrosoftRouteImport } from './routes/_app/settings_/connections/microsoft'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
@@ -118,15 +118,15 @@ const AppSettingsConnectionsIndexRoute =
   } as any)
 const AppSettingsConnectionsGoogleRoute =
   AppSettingsConnectionsGoogleRouteImport.update({
-    id: '/connections/google',
-    path: '/connections/google',
-    getParentRoute: () => AppSettingsRouteRoute,
+    id: '/settings_/connections/google',
+    path: '/settings/connections/google',
+    getParentRoute: () => AppRouteRoute,
   } as any)
 const AppSettingsConnectionsMicrosoftRoute =
   AppSettingsConnectionsMicrosoftRouteImport.update({
-    id: '/connections/microsoft',
-    path: '/connections/microsoft',
-    getParentRoute: () => AppSettingsRouteRoute,
+    id: '/settings_/connections/microsoft',
+    path: '/settings/connections/microsoft',
+    getParentRoute: () => AppRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -186,8 +186,8 @@ export interface FileRoutesById {
   '/integrations/google/connected': typeof IntegrationsGoogleConnectedRoute
   '/integrations/microsoft/connected': typeof IntegrationsMicrosoftConnectedRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
-  '/_app/settings/connections/google': typeof AppSettingsConnectionsGoogleRoute
-  '/_app/settings/connections/microsoft': typeof AppSettingsConnectionsMicrosoftRoute
+  '/_app/settings_/connections/google': typeof AppSettingsConnectionsGoogleRoute
+  '/_app/settings_/connections/microsoft': typeof AppSettingsConnectionsMicrosoftRoute
   '/_app/settings/connections/': typeof AppSettingsConnectionsIndexRoute
 }
 export interface FileRouteTypes {
@@ -248,8 +248,8 @@ export interface FileRouteTypes {
     | '/integrations/google/connected'
     | '/integrations/microsoft/connected'
     | '/_app/settings/'
-    | '/_app/settings/connections/google'
-    | '/_app/settings/connections/microsoft'
+    | '/_app/settings_/connections/google'
+    | '/_app/settings_/connections/microsoft'
     | '/_app/settings/connections/'
   fileRoutesById: FileRoutesById
 }
@@ -381,19 +381,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsConnectionsIndexRouteImport
       parentRoute: typeof AppSettingsRouteRoute
     }
-    '/_app/settings/connections/google': {
-      id: '/_app/settings/connections/google'
-      path: '/connections/google'
+    '/_app/settings_/connections/google': {
+      id: '/_app/settings_/connections/google'
+      path: '/settings/connections/google'
       fullPath: '/settings/connections/google'
       preLoaderRoute: typeof AppSettingsConnectionsGoogleRouteImport
-      parentRoute: typeof AppSettingsRouteRoute
+      parentRoute: typeof AppRouteRoute
     }
-    '/_app/settings/connections/microsoft': {
-      id: '/_app/settings/connections/microsoft'
-      path: '/connections/microsoft'
+    '/_app/settings_/connections/microsoft': {
+      id: '/_app/settings_/connections/microsoft'
+      path: '/settings/connections/microsoft'
       fullPath: '/settings/connections/microsoft'
       preLoaderRoute: typeof AppSettingsConnectionsMicrosoftRouteImport
-      parentRoute: typeof AppSettingsRouteRoute
+      parentRoute: typeof AppRouteRoute
     }
   }
 }
@@ -401,16 +401,12 @@ declare module '@tanstack/react-router' {
 interface AppSettingsRouteRouteChildren {
   AppSettingsTrackingRoute: typeof AppSettingsTrackingRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
-  AppSettingsConnectionsGoogleRoute: typeof AppSettingsConnectionsGoogleRoute
-  AppSettingsConnectionsMicrosoftRoute: typeof AppSettingsConnectionsMicrosoftRoute
   AppSettingsConnectionsIndexRoute: typeof AppSettingsConnectionsIndexRoute
 }
 
 const AppSettingsRouteRouteChildren: AppSettingsRouteRouteChildren = {
   AppSettingsTrackingRoute: AppSettingsTrackingRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
-  AppSettingsConnectionsGoogleRoute: AppSettingsConnectionsGoogleRoute,
-  AppSettingsConnectionsMicrosoftRoute: AppSettingsConnectionsMicrosoftRoute,
   AppSettingsConnectionsIndexRoute: AppSettingsConnectionsIndexRoute,
 }
 
@@ -428,6 +424,8 @@ interface AppRouteRouteChildren {
   AppCompaniesCompanyIdRoute: typeof AppCompaniesCompanyIdRoute
   AppContactsContactIdRoute: typeof AppContactsContactIdRoute
   AppDealsDealIdRoute: typeof AppDealsDealIdRoute
+  AppSettingsConnectionsGoogleRoute: typeof AppSettingsConnectionsGoogleRoute
+  AppSettingsConnectionsMicrosoftRoute: typeof AppSettingsConnectionsMicrosoftRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
@@ -441,6 +439,8 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppCompaniesCompanyIdRoute: AppCompaniesCompanyIdRoute,
   AppContactsContactIdRoute: AppContactsContactIdRoute,
   AppDealsDealIdRoute: AppDealsDealIdRoute,
+  AppSettingsConnectionsGoogleRoute: AppSettingsConnectionsGoogleRoute,
+  AppSettingsConnectionsMicrosoftRoute: AppSettingsConnectionsMicrosoftRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

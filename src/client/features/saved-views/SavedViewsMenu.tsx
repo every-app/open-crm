@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, Check, ChevronDown, Users } from "lucide-react";
+import {
+  BookmarkSimpleIcon,
+  CheckIcon,
+  CaretDownIcon,
+  UsersIcon,
+} from "@phosphor-icons/react";
 import { cn } from "cn";
 import { isDeepEqual } from "remeda";
 import { toast } from "sonner";
@@ -98,8 +103,8 @@ export function SavedViewsMenu({
       }}
     >
       <span className="min-w-0 flex-1 truncate">{view.name}</span>
-      {view.mine && view.shared ? <Users aria-label="Shared" /> : null}
-      {view.id === applied?.id ? <Check aria-label="Applied" /> : null}
+      {view.mine && view.shared ? <UsersIcon aria-label="Shared" /> : null}
+      {view.id === applied?.id ? <CheckIcon aria-label="Applied" /> : null}
     </DropdownMenuItem>
   );
 
@@ -115,13 +120,13 @@ export function SavedViewsMenu({
             />
           }
         >
-          <Bookmark data-icon="inline-start" />
+          <BookmarkSimpleIcon data-icon="inline-start" />
           <span
             className={cn("max-w-40 truncate", !showLabel && "max-sm:sr-only")}
           >
             {applied?.name ?? "Views"}
           </span>
-          <ChevronDown
+          <CaretDownIcon
             data-icon="inline-end"
             className="text-muted-foreground"
           />

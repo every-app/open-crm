@@ -1,4 +1,9 @@
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  PlusIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { Button } from "@/client/components/ui/button";
 import { Input } from "@/client/components/ui/input";
 import {
@@ -107,7 +112,7 @@ export function ListStagesField({
               disabled={index === 0}
               onClick={() => move(index, -1)}
             >
-              <ArrowUp />
+              <ArrowUpIcon />
             </Button>
             <Button
               variant="ghost"
@@ -116,7 +121,7 @@ export function ListStagesField({
               disabled={index === stages.length - 1}
               onClick={() => move(index, 1)}
             >
-              <ArrowDown />
+              <ArrowDownIcon />
             </Button>
             <Button
               variant="ghost"
@@ -125,7 +130,7 @@ export function ListStagesField({
               disabled={stage.count > 0}
               onClick={() => onChange(stages.filter((_, at) => at !== index))}
             >
-              <X />
+              <XIcon />
             </Button>
           </li>
         ))}
@@ -149,7 +154,7 @@ export function ListStagesField({
             ])
           }
         >
-          <Plus data-icon="inline-start" />
+          <PlusIcon data-icon="inline-start" />
           Add stage
         </Button>
       ) : null}

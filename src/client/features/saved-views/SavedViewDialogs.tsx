@@ -1,15 +1,20 @@
 import { useId, useState } from "react";
+import {
+  Btn,
+  ConfirmAction,
+  GlassDialog,
+  Switch,
+} from "@/client/components/optic";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
-import { Check, Pencil } from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { FormDialog } from "@/client/components/FormDialog";
-import { InlineConfirm } from "@/client/components/InlineConfirm";
+import { RowActionsMenu } from "@/client/components/RowActionsMenu";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Button } from "@/client/components/ui/button";
 import { Input } from "@/client/components/ui/input";
-import { Switch } from "@/client/components/ui/switch";
+import { DropdownMenuItem } from "@/client/components/ui/dropdown-menu";
 import { savedViewsQueryOptions } from "@/client/features/saved-views/savedViewQueries";
 import {
   getErrorCode,
@@ -96,7 +101,7 @@ export function SaveViewDialog({
 
   return (
     <form.AppForm>
-      <FormDialog
+      <GlassDialog
         title="Save view"
         onClose={onClose}
         actions={
@@ -110,7 +115,7 @@ export function SaveViewDialog({
           </>
         }
       >
-        <form.Form id={formId} className="space-y-4">
+        <form.Form id={formId}>
           <form.AppField name="name">
             {(field) => (
               <field.TextField
@@ -129,7 +134,7 @@ export function SaveViewDialog({
             </p>
           )}
         </form.Form>
-      </FormDialog>
+      </GlassDialog>
     </form.AppForm>
   );
 }
@@ -144,28 +149,25 @@ export function ManageViewsDialog({
   onClose: () => void;
 }) {
   return (
-    <FormDialog
+    <GlassDialog
       title="My views"
       onClose={onClose}
       actions={
-        <Button variant="outline" onClick={onClose}>
+        <Btn variant="secondary" onClick={onClose}>
           Done
-        </Button>
+        </Btn>
       }
     >
       {views.length === 0 ? (
-        <p className="py-4 text-center text-sm text-muted-foreground">
-          No views
-        </p>
+        <p className="o-dialog-body">You have no saved views.</p>
       ) : (
-        // The footer's border closes the list.
-        <ul className="-mx-4 -mb-4 max-h-96 divide-y divide-border overflow-y-auto border-t border-border">
+        <ul className="o-crm-views">
           {views.map((view) => (
             <ManageViewRow key={view.id} entity={entity} view={view} />
           ))}
         </ul>
       )}
-    </FormDialog>
+    </GlassDialog>
   );
 }
 
@@ -177,7 +179,9 @@ function ManageViewRow({
   view: SavedView;
 }) {
   const queryClient = useQueryClient();
+  const sharedId = useId();
   const [name, setName] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const settle = () =>
     queryClient.invalidateQueries({
       queryKey: savedViewsQueryOptions(entity).queryKey,
@@ -196,6 +200,7 @@ function ManageViewRow({
   const remove = useMutation({
     mutationFn: () => deleteSavedView({ data: { id: view.id } }),
     onSuccess: settle,
+    onSettled: () => setDeleting(false),
   });
 
   const rename = () => {
@@ -205,25 +210,14 @@ function ManageViewRow({
   };
 
   return (
-    <li className="flex items-center gap-2 px-4 py-2 text-sm">
+    <li className="o-crm-view-row">
       {name === null ? (
-        <>
-          <span className="min-w-0 flex-1 truncate">{view.name}</span>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={`Rename ${view.name}`}
-            disabled={update.isPending}
-            onClick={() => setName(view.name)}
-          >
-            <Pencil />
-          </Button>
-        </>
+        <span className="o-crm-view-name">{view.name}</span>
       ) : (
         <>
           <Input
             aria-label={`New name for ${view.name}`}
-            className="h-7 flex-1"
+            className="o-crm-view-input"
             autoFocus
             maxLength={SAVED_VIEW_NAME_MAX}
             value={name}
@@ -233,31 +227,52 @@ function ManageViewRow({
               if (event.key === "Escape") setName(null);
             }}
           />
-          <Button
-            variant="ghost"
-            size="icon-xs"
+          <Btn
+            variant="quiet"
+            size="sm"
+            className="o-icon-btn"
             aria-label={`Save the name of ${view.name}`}
+            icon={<CheckIcon aria-hidden />}
             onClick={rename}
-          >
-            <Check />
-          </Button>
+          />
         </>
       )}
-      <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Switch
-          size="sm"
-          checked={view.shared}
-          disabled={update.isPending}
-          onCheckedChange={(shared) => update.mutate({ shared })}
-        />
+      <label className="o-crm-view-shared" htmlFor={sharedId}>
         Shared
       </label>
-      <InlineConfirm
-        label={`Delete ${view.name}`}
-        confirmLabel="Delete"
-        pending={remove.isPending}
-        onConfirm={() => remove.mutate()}
+      <Switch
+        id={sharedId}
+        checked={view.shared}
+        disabled={update.isPending}
+        onCheckedChange={(shared) => update.mutate({ shared })}
       />
+      <RowActionsMenu label={`Actions for ${view.name}`}>
+        <DropdownMenuItem
+          disabled={update.isPending}
+          onClick={() => setName(view.name)}
+        >
+          Rename
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={() => setDeleting(true)}
+        >
+          Delete
+        </DropdownMenuItem>
+      </RowActionsMenu>
+      {deleting ? (
+        <ConfirmAction
+          title={`Delete ${view.name}?`}
+          confirmLabel="Delete"
+          pending={remove.isPending}
+          onConfirm={() => remove.mutate()}
+          onClose={() => setDeleting(false)}
+        >
+          {view.shared
+            ? "It goes for everyone it's shared with. No records change."
+            : "No records change."}
+        </ConfirmAction>
+      ) : null}
     </li>
   );
 }

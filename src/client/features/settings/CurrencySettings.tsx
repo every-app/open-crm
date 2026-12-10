@@ -1,14 +1,17 @@
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { QueryState } from "@/client/components/QueryState";
 import {
   SettingsCard,
   SettingsRow,
   SettingsSection,
 } from "@/client/components/SettingsSection";
-import { Badge } from "@/client/components/ui/badge";
+import {
+  ConfirmAction,
+  DataGrid,
+  type GridColumn,
+} from "@/client/components/optic";
 import {
   Select,
   SelectContent,
@@ -16,14 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
 import { ExchangeRates } from "@/client/features/settings/ExchangeRates";
 import {
   currencySettingsQueryOptions,
@@ -39,23 +34,21 @@ export function CurrencySettings() {
   const query = useQuery(currencySettingsQueryOptions());
 
   return (
-    <div className="space-y-6">
-      <QueryState
-        query={query}
-        errorFallback="The currency settings could not be loaded."
-      >
-        {(settings) => (
-          <>
-            <ReportingCurrency
-              current={settings.reportingCurrency}
-              canManage={canManage}
-            />
-            <ExchangeRates settings={settings} canManage={canManage} />
-            <CurrenciesInUse settings={settings} />
-          </>
-        )}
-      </QueryState>
-    </div>
+    <QueryState
+      query={query}
+      errorFallback="The currency settings could not be loaded."
+    >
+      {(settings) => (
+        <>
+          <ReportingCurrency
+            current={settings.reportingCurrency}
+            canManage={canManage}
+          />
+          <ExchangeRates settings={settings} canManage={canManage} />
+          <CurrenciesInUse settings={settings} />
+        </>
+      )}
+    </QueryState>
   );
 }
 
@@ -106,7 +99,7 @@ function ReportingCurrency({
               if (value && value !== current) setNext(value);
             }}
           >
-            <SelectTrigger id={id} className="w-full sm:w-72">
+            <SelectTrigger id={id} className="o-crm-ws-select o-crm-ws-wide">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -120,7 +113,8 @@ function ReportingCurrency({
         </SettingsRow>
       </SettingsCard>
       {next ? (
-        <ConfirmDialog
+        <ConfirmAction
+          tone="default"
           title={`Report totals in ${next}?`}
           confirmLabel={`Report in ${next}`}
           pending={mutation.isPending}
@@ -128,16 +122,55 @@ function ReportingCurrency({
           onConfirm={() => mutation.mutate(next)}
         >
           {RECONVERTS}
-        </ConfirmDialog>
+        </ConfirmAction>
       ) : null}
     </SettingsSection>
   );
 }
 
+type InUse = Settings["inUse"][number];
+
 function CurrenciesInUse({ settings }: { settings: Settings }) {
   const { unconverted, inUse, reportingCurrency } = settings;
   if (inUse.length === 0) return null;
   const deals = `${unconverted.count} ${unconverted.count === 1 ? "deal" : "deals"}`;
+  const columns: GridColumn<InUse>[] = [
+    {
+      id: "currency",
+      header: "Currency",
+      width: "minmax(180px, 1fr)",
+      cell: (row) => (
+        <span>
+          <span className="o-crm-strong">{row.currency}</span>
+          <span className="o-ws-muted">
+            {row.name ? ` · ${row.name}` : ""}
+            {row.currency === reportingCurrency ? " · reporting currency" : ""}
+          </span>
+        </span>
+      ),
+    },
+    {
+      id: "deals",
+      header: "Deals",
+      width: "88px",
+      align: "end",
+      cell: (row) => row.deals.toLocaleString("en-US"),
+    },
+    {
+      id: "convertible",
+      header: "Convertible",
+      width: "112px",
+      align: "end",
+      cell: (row) =>
+        row.convertible ? (
+          <span className="o-ws-muted">Yes</span>
+        ) : (
+          <span className="o-ws-status" data-tone="bad">
+            No rate
+          </span>
+        ),
+    },
+  ];
 
   return (
     <SettingsSection
@@ -148,41 +181,13 @@ function CurrenciesInUse({ settings }: { settings: Settings }) {
           : `${deals} cannot be converted, so ${unconverted.count === 1 ? "it is" : "they are"} left out of every total.`
       }
     >
-      <SettingsCard>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Currency</TableHead>
-              <TableHead className="text-right">Deals</TableHead>
-              <TableHead className="text-right">Convertible</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {inUse.map((row) => (
-              <TableRow key={row.currency}>
-                <TableCell>
-                  <span className="font-medium">{row.currency}</span>
-                  <span className="text-muted-foreground">
-                    {row.name ? ` · ${row.name}` : ""}
-                    {row.currency === reportingCurrency
-                      ? " · reporting currency"
-                      : ""}
-                  </span>
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {row.deals.toLocaleString("en-US")}
-                </TableCell>
-                <TableCell className="text-right">
-                  {row.convertible ? (
-                    <Badge variant="success">Yes</Badge>
-                  ) : (
-                    <Badge variant="destructive">No rate</Badge>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <SettingsCard flush>
+        <DataGrid
+          label="Currencies in use"
+          columns={columns}
+          rows={inUse}
+          getRowId={(row) => row.currency}
+        />
       </SettingsCard>
     </SettingsSection>
   );

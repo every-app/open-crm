@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Signpost } from "lucide-react";
+import { SignpostIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { EmptyState } from "@/client/components/EmptyState";
 import { QueryState } from "@/client/components/QueryState";
@@ -16,21 +16,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import { Switch } from "@/client/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
+import { DataGrid, Switch, type GridColumn } from "@/client/components/optic";
 import {
   trafficSourcesQueryOptions,
   useTrackingMutation,
 } from "@/client/features/tracking/trackingQueries";
 import type { TrackingSettings } from "@/server/features/tracking/services/TrackingSettingsService";
 import {
+  type getTrafficSources,
   setTrackingCookieLifetime,
   setTrackingFlag,
 } from "@/serverFunctions/tracking";
@@ -156,7 +149,7 @@ export function TrackingCookies({
               if (value !== null) setLifetime.mutate(Number(value));
             }}
           >
-            <SelectTrigger id={lifetimeId} className="w-full sm:w-44">
+            <SelectTrigger id={lifetimeId} className="o-crm-ws-select">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -173,6 +166,38 @@ export function TrackingCookies({
   );
 }
 
+type Source = Awaited<ReturnType<typeof getTrafficSources>>[number];
+
+const SOURCE_COLUMNS: GridColumn<Source>[] = [
+  {
+    id: "source",
+    header: "Source",
+    width: "minmax(140px, 1fr)",
+    cell: (row) => row.source,
+  },
+  {
+    id: "medium",
+    header: "Medium",
+    width: "minmax(100px, 180px)",
+    hideBelow: 480,
+    cell: (row) => <span className="o-ws-muted">{row.medium ?? "—"}</span>,
+  },
+  {
+    id: "views",
+    header: "Page views",
+    width: "104px",
+    align: "end",
+    cell: (row) => row.views.toLocaleString("en-US"),
+  },
+  {
+    id: "contacts",
+    header: "Contacts",
+    width: "96px",
+    align: "end",
+    cell: (row) => row.contacts.toLocaleString("en-US"),
+  },
+];
+
 /** Where visitors come from, and the contacts each source brought in. */
 export function TrafficSources() {
   const query = useQuery(trafficSourcesQueryOptions());
@@ -181,43 +206,29 @@ export function TrafficSources() {
       <QueryState
         query={query}
         errorFallback="The traffic sources could not be loaded."
+        loading={
+          <SettingsCard flush>
+            <DataGrid
+              label="Traffic sources"
+              columns={SOURCE_COLUMNS}
+              rows={[]}
+              getRowId={(row) => `${row.source}|${row.medium ?? ""}`}
+              loading={3}
+            />
+          </SettingsCard>
+        }
       >
         {(sources) => (
-          <SettingsCard>
+          <SettingsCard flush>
             {sources.length === 0 ? (
-              <EmptyState
-                icon={Signpost}
-                media="rows"
-                variant="plain"
-                title="No sources yet"
-              />
+              <EmptyState icon={SignpostIcon} compact title="No sources yet" />
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Source</TableHead>
-                    <TableHead>Medium</TableHead>
-                    <TableHead className="text-right">Page views</TableHead>
-                    <TableHead className="text-right">Contacts</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sources.map((row) => (
-                    <TableRow key={`${row.source}|${row.medium ?? ""}`}>
-                      <TableCell>{row.source}</TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {row.medium ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {row.views.toLocaleString("en-US")}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {row.contacts.toLocaleString("en-US")}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataGrid
+                label="Traffic sources"
+                columns={SOURCE_COLUMNS}
+                rows={sources}
+                getRowId={(row) => `${row.source}|${row.medium ?? ""}`}
+              />
             )}
           </SettingsCard>
         )}

@@ -1,9 +1,9 @@
 import { revalidateLogic } from "@tanstack/react-form";
-import { ChevronDown } from "lucide-react";
+import { GlassDialog } from "@/client/components/optic";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { cn } from "cn";
-import { FormDialog } from "@/client/components/FormDialog";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Button } from "@/client/components/ui/button";
 import {
@@ -13,6 +13,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
+import { STAGE_COLOR } from "@/client/features/deals/stageColors";
 import { useSetDealStage } from "@/client/features/deals/useDealMutations";
 import {
   useAppSearch,
@@ -32,33 +33,13 @@ import {
 // reason a lost or unqualified deal asks for first (in the URL while it's
 // asked: `closeDeal` and `closeStage`), and the sheet's pipeline stepper.
 
-type Tone = "neutral" | "info" | "warning" | "success" | "error";
-
-const TONES: Record<DealStage, Tone> = {
-  DEMO_BOOKED: "neutral",
-  QUALIFIED_TO_BUY: "info",
-  DECISION_MAKER_BOUGHT_IN: "info",
-  CONTRACT_SENT: "warning",
-  CLOSED_WON: "success",
-  CLOSED_LOST: "error",
-  UNQUALIFIED_TO_BUY: "neutral",
-};
-
-const DOT: Record<Tone, string> = {
-  neutral: "bg-muted-foreground/60",
-  info: "bg-info",
-  warning: "bg-warning",
-  success: "bg-success",
-  error: "bg-destructive",
-};
-
 /** A stage as a coloured dot and its name. */
 export function DealStageIndicator({ stage }: { stage: DealStage }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <span
         aria-hidden
-        className={cn("size-1.5 shrink-0 rounded-full", DOT[TONES[stage]])}
+        className={cn("size-1.5 shrink-0 rounded-full", STAGE_COLOR[stage])}
       />
       <span className="truncate">{DEAL_STAGE_LABELS[stage]}</span>
     </span>
@@ -98,7 +79,7 @@ export function CloseReasonDialog({
   const deals = count === 1 ? "" : ` ${count} deals`;
   return (
     <form.AppForm>
-      <FormDialog
+      <GlassDialog
         title={lost ? `Close${deals} as lost` : `Mark${deals} as unqualified`}
         onClose={onClose}
         actions={
@@ -112,14 +93,14 @@ export function CloseReasonDialog({
           </>
         }
       >
-        <form.Form id={FORM_ID} className="flex flex-col gap-4">
+        <form.Form id={FORM_ID}>
           <form.AppField name="reason">
             {(field) => (
               <field.TextareaField label="Reason" rows={3} autoFocus />
             )}
           </form.AppField>
         </form.Form>
-      </FormDialog>
+      </GlassDialog>
     </form.AppForm>
   );
 }
@@ -308,7 +289,7 @@ export function StageStepper({
             }
           >
             {closed ? <DealStageIndicator stage={stage} /> : "Close deal"}
-            <ChevronDown className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
+            <CaretDownIcon className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-44">
             <StageOptions

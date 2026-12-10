@@ -17,8 +17,17 @@
     "src/db/schema.ts",
     // shadcn components are copied in whole; pages use only some exports
     "src/client/components/ui/**",
+    // Optic is copied from OpenSEO and kept in step with it; pages use only
+    // some of its parts
+    "src/client/components/optic/**",
   ],
-  "project": ["**/*.{js,mjs,ts,tsx}", "!src/routeTree.gen.ts"],
+  "project": [
+    "**/*.{js,mjs,ts,tsx}",
+    "!src/routeTree.gen.ts",
+    // The design-pass skill's scripts run with `node`, outside the app
+    "!.agents/**",
+    "!.claude/**",
+  ],
   // Disable Drizzle plugin - it tries to load the drizzle configs, which import cloudflare:workers
   "drizzle": false,
   "ignoreDependencies": [
@@ -30,5 +39,7 @@
     // `cloudflare:workers` is a Workers runtime module that Knip reads as the
     // (unused) `cloudflare` npm package.
     "cloudflare",
+    // The design-pass skill's scripts (.agents/skills/design-pass) drive it
+    "@playwright/test",
   ],
 }

@@ -1,0 +1,1780 @@
+/* OpenCRM's own Optic styles: the parts OpenSEO has no page for (record
+   sheets, timelines, stage boards, lists in the sidebar). Built from Optic's
+   tokens only, so they keep in step with optic.css. */
+
+/* ═══════════════ Sidebar: lists ═══════════════ */
+/* A list's count sits at the row's end; "due" is the only thing to act on,
+   so it alone takes a colour, as text. */
+.o-nav-count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.o-nav-due {
+  color: var(--o-warn);
+  font-weight: 500;
+}
+
+/* ═══════════════ Record list pages ═══════════════ */
+/* Contacts, Companies, Deals and the lists: PageFrame fills the content
+   area, which the shell lets scroll on its own. */
+.o-crm-page {
+  height: 100%;
+}
+
+/* The panel head: search, the filter chips and menu, then views, sort and
+   columns at the end. On phones the search takes its own line. */
+.o-crm-toolbar {
+  row-gap: 10px;
+}
+.o-crm-search {
+  width: 280px;
+  height: var(--o-h-sm);
+}
+.o-crm-search input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+.o-crm-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@container (max-width: 640px) {
+  .o-crm-search {
+    flex: 1 0 100%;
+    width: auto;
+    height: var(--o-h-md);
+  }
+}
+
+/* The rows: Optic's grid, wider than the panel when the columns need it, so
+   it scrolls sideways inside the panel and never pushes the page. */
+.o-tbl-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--o-line-2) transparent;
+}
+.o-crm-list .o-tbl {
+  min-width: calc(var(--min-w) + 2 * (var(--o-pad) - var(--o-cell)));
+}
+.o-crm-list .o-tbl-scroll:last-child .o-tbody .o-row:last-child,
+.o-crm-list .o-tbl-scroll:last-child {
+  border-bottom-left-radius: var(--o-r-panel);
+  border-bottom-right-radius: var(--o-r-panel);
+}
+/* A sorted column's header: in ink, its arrow showing, up when ascending. */
+.o-th[data-sorted] {
+  color: var(--o-ink);
+}
+.o-th[data-sorted] svg {
+  opacity: 1;
+}
+.o-th[data-sorted="asc"] svg {
+  transform: scaleY(-1);
+}
+.o-th > span {
+  min-width: 0;
+}
+/* Cells hold links, pickers and chips: they centre on the row. */
+.o-crm-list .o-cell:not(.o-cb) {
+  display: flex;
+  align-items: center;
+}
+.o-crm-list .o-cell.text-right {
+  justify-content: flex-end;
+}
+.o-crm-list .o-cell > * {
+  min-width: 0;
+}
+.o-crm-list-msg {
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-crm-list-strip .o-error-strip {
+  margin-top: 0;
+}
+.o-crm-foot-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.o-crm-foot-strong {
+  color: var(--o-ink);
+  font-weight: 500;
+}
+
+/* A row's lists, as Optic's tag chips: tinted with the list's color. */
+.o-crm-tags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+/* Being on a list is a normal state: a dot and words, as in the record
+   sheet, not a tinted pill. */
+.o-crm-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--o-ink);
+}
+.o-crm-tag-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tag);
+}
+.o-crm-tag-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-tag-stage {
+  color: var(--o-ink-2);
+  font-weight: 400;
+}
+.o-crm-tag-more {
+  flex: none;
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* Due: the one thing in a list to act on, so it alone takes a colour. */
+.o-crm-due {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--o-warn);
+  font-size: var(--o-t-xs);
+  font-weight: 500;
+}
+.o-crm-due svg {
+  width: 12px;
+  height: 12px;
+}
+/* The Stage cell: the stage's name, a picker on hover, then Due. */
+.o-crm-stage-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-left: -8px;
+}
+.o-crm-stage-pick {
+  height: var(--o-h-sm);
+  min-height: var(--o-h-sm);
+  min-width: 0;
+  padding: 0 6px 0 8px;
+  background: transparent;
+  box-shadow: none;
+}
+.o-crm-stage-pick:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+}
+.o-crm-stage-pick:hover:not(:disabled),
+.o-crm-stage-pick[data-popup-open] {
+  background: var(--o-hover);
+}
+
+/* ═══════════════ An open list: stages, Due, Table or Board ═══════════════ */
+/* Flush with the page head and the panels' outer edges, as OpenSEO's view
+   tabs (#1471): the stage tabs' well starts on the left edge, Due and
+   Table / Board end on the right. The bar is a tab tall even without the
+   tabs, so Table / Board doesn't move under the pointer when the view
+   changes. */
+.o-crm-listbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+  min-height: var(--o-h-md);
+}
+.o-crm-listbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.o-crm-stages {
+  flex: 1 1 auto;
+}
+.o-crm-stages .o-tab > button:first-child {
+  padding: 0 12px;
+}
+.o-crm-tab-count {
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.o-tab[data-active] .o-crm-tab-count {
+  color: var(--o-ink-2);
+}
+.o-crm-toggle[aria-pressed="true"] {
+  background: var(--o-accent-tint);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--o-accent-line) 40%, transparent);
+  color: var(--o-accent-text);
+}
+.o-crm-toggle[aria-pressed="true"] .o-crm-tab-count {
+  color: inherit;
+}
+.o-crm-seg-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.o-crm-seg-label svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 767px) {
+  .o-crm-stages {
+    flex-basis: 100%;
+  }
+}
+
+/* ═══════════════ Stage board ═══════════════ */
+/* A flat panel per stage, sharing the width, scrolling sideways when they
+   don't fit. The cards are flat raised faces with no blur of their own: a
+   board of a hundred cards scrolls and drags as smoothly as a list. */
+.o-crm-board {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  /* Room for a lifted card's shadow inside the scroller, above and below
+     only: wider than the page, the page itself would scroll sideways. */
+  margin: -4px 0 0;
+  padding: 4px 0 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--o-line-2) transparent;
+}
+/* The stages share the board's width down to 180 px each (five fit at
+   1280); past that the board scrolls. On a phone a stage is most of the
+   screen, so the next one peeks in. A stage's name and its cards' text
+   start the pad in (20 px, 16 on a phone), the panels' text edge. */
+.o-crm-col {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 180px;
+  padding: 14px 8px 8px;
+}
+@media (max-width: 639px) {
+  .o-crm-col {
+    flex: 0 0 260px;
+  }
+}
+.o-crm-col[data-over] {
+  outline: 2px solid var(--o-accent-line);
+  outline-offset: -1px;
+}
+/* Each stage panel is its own stack (Optic's isolate), so the stage a card
+   is dragged out of rises above the others and the card stays whole. */
+.o-crm-col:has(.o-crm-card[data-dragging]) {
+  z-index: 1;
+}
+.o-crm-col-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 calc(var(--o-pad) - 8px);
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+  font-weight: 600;
+}
+.o-crm-col-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 72px;
+}
+.o-crm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px calc(var(--o-pad) - 8px);
+  border: 0;
+  border-radius: var(--o-r-ctl);
+  /* Flat, like the stage panel it sits on: a face one step up and a
+     hairline. Only a card being dragged floats. */
+  background: var(--o-raised);
+  box-shadow: inset 0 0 0 1px var(--o-slab-edge);
+  color: var(--o-ink);
+  font: inherit;
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.o-crm-card:hover {
+  background: var(--o-raised-hover);
+}
+.o-crm-card:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 1px;
+}
+/* A card being dragged lifts off the stage in Optic's frost: the menus'
+   tint and blur, a lit rim and edge, a crisp outline and a lifted shadow. */
+.o-crm-card[data-dragging] {
+  position: relative;
+  z-index: 10;
+  cursor: grabbing;
+  background: var(--o-menu-face);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px var(--o-frost-rim),
+    inset calc(var(--lx) * -1.5px) calc(var(--ly) * -1.5px) 0 0 var(--o-edge-hi),
+    0 0 0 0.5px var(--o-frost-outline),
+    calc(var(--lx) * -6px) calc(var(--ly) * -14px) 30px -8px var(--o-menu-shade);
+}
+.o-crm-card-name,
+.o-crm-card-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-card-name {
+  font-weight: 500;
+}
+.o-crm-card-detail {
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+}
+.o-crm-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+}
+.o-crm-card-ghost {
+  height: 72px;
+  border-radius: var(--o-r-ctl);
+}
+.o-crm-board-note {
+  margin-top: 4px;
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+}
+
+/* ═══════════════ Record sheet ═══════════════ */
+/* A floating drawer over a blurred scrim: a header, then one scroll of
+   sections and the timeline. Frosted like Optic's menus (one blur and one
+   tint from edge to edge, a lit rim, a crisp outline; nothing refracts),
+   with the dialogs' denser tint, since it holds forms and a timeline: at the
+   menus' tint the rows and the primary button behind it showed through. */
+:root[data-finish="optic"] .o-crm-sheet {
+  --fresnel-r: 20px;
+  --sheet-pad: 24px;
+  inset: 12px 12px 12px auto;
+  width: min(672px, calc(100vw - 24px));
+  max-width: none;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  border-radius: 18px;
+  outline: none;
+  background: var(--o-float-face);
+  color: var(--o-ink);
+  font-family: var(--o-font);
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    0 0 0 0.5px var(--o-frost-outline),
+    calc(var(--lx) * -12px) calc(var(--ly) * -24px) 50px -16px
+      var(--o-menu-shade),
+    0 4px 12px -4px var(--o-shade-1);
+}
+/* The rim, the lit edge and a faint glow inside it, as .o-lens draws them. */
+:root[data-finish="optic"] .o-crm-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    calc(var(--la) + 180deg),
+    var(--o-sheen) 0%,
+    transparent 35%
+  );
+  box-shadow:
+    inset 0 0 0 1px var(--o-frost-rim),
+    inset calc(var(--lx) * -1.5px) calc(var(--ly) * -1.5px) 0 0 var(--o-edge-hi),
+    inset 0 0 var(--fresnel-r) 0 var(--o-fresnel);
+}
+:root[data-finish="optic"] [data-slot="sheet-overlay"]:has(+ .o-crm-sheet) {
+  background: var(--o-scrim);
+  backdrop-filter: blur(4px) saturate(1.1);
+}
+/* A plain sheet (View options on a phone) is edged like Optic's phone drawer:
+   Tailwind's border-l without a colour draws in the text colour. */
+:root[data-finish="optic"] [data-slot="sheet-content"]:not(.o-crm-sheet) {
+  border-color: var(--o-frost-outline);
+}
+@media (max-width: 639px) {
+  :root[data-finish="optic"] .o-crm-sheet {
+    --sheet-pad: 16px;
+    inset: 8px;
+    width: auto;
+    border-radius: 16px;
+  }
+}
+.o-crm-sheet :where(h2, h3, p) {
+  margin: 0;
+}
+.o-crm-sheet-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 14px 16px var(--sheet-pad);
+  box-shadow: inset 0 -1px 0 var(--o-line);
+}
+.o-crm-sheet-back {
+  margin: 4px -4px 0 -10px;
+}
+.o-crm-sheet-id {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+.o-crm-sheet-title {
+  color: var(--o-ink);
+  font-size: var(--o-t-lg);
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  /* A long name wraps between words, and inside one only when it must. */
+  overflow-wrap: break-word;
+}
+.o-crm-sheet-desc {
+  overflow: hidden;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-sheet-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+}
+.o-crm-sheet-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.o-crm-sheet-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--o-line-2);
+}
+.o-crm-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--o-line-2) transparent;
+}
+.o-crm-ghost-media {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--o-r-ctl);
+}
+.o-crm-ghost-line {
+  width: 192px;
+  height: 10px;
+  margin-top: 6px;
+}
+.o-crm-sheet-loading {
+  display: grid;
+  gap: 14px;
+}
+
+/* A section: a title (and its action) over its rows, a hairline between. */
+.o-crm-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px var(--sheet-pad, 24px);
+}
+.o-crm-sec + .o-crm-sec,
+.o-crm-sheet-adds + .o-crm-sec,
+.o-crm-sec + .o-crm-sheet-adds {
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-crm-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+}
+.o-crm-sheet-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px calc(var(--sheet-pad, 24px) - 10px);
+}
+.o-crm-sheet-adds:empty {
+  display: none;
+}
+
+/* A property: its label, then its value, which edits in place. */
+.o-crm-prop {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.o-crm-prop-label {
+  overflow: hidden;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A read-only value, on the same text edge as the editable ones. */
+.o-crm-prop-text {
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-prop-quiet {
+  color: var(--o-ink-2);
+}
+/* What a record's mail, meetings or visits tell: label, then the facts. */
+.o-crm-facts {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 6px 8px;
+  margin: 0;
+}
+.o-crm-facts dd {
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px;
+}
+.o-crm-value-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+/* Text until hovered: on a button, a select's trigger or a combobox's. It
+   lines its text up with the editor that replaces it. */
+.o-crm-value,
+:root[data-finish="optic"] [data-slot="select-trigger"].o-crm-value {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: var(--o-h-md);
+  min-height: var(--o-h-md);
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--o-r-ctl);
+  background: transparent;
+  box-shadow: none;
+  color: var(--o-ink);
+  font: inherit;
+  font-size: var(--o-t-sm);
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.o-crm-value > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--o-ink-3);
+}
+.o-crm-value > span,
+.o-crm-value [data-slot="select-value"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-finish="optic"] [data-slot="select-trigger"].o-crm-value,
+.o-crm-value[data-slot="combobox-trigger"] {
+  justify-content: space-between;
+}
+.o-crm-value:hover:not(:disabled),
+.o-crm-value[data-popup-open] {
+  background: var(--o-hover);
+}
+.o-crm-value:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+}
+.o-crm-value[data-placeholder],
+.o-crm-value-empty {
+  color: var(--o-ink-3);
+}
+.o-crm-value-text {
+  color: var(--o-ink-2);
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+.o-crm-value.o-crm-value-long,
+.o-crm-value.o-crm-value-wrap {
+  align-items: flex-start;
+  height: auto;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.o-crm-value.o-crm-value-long {
+  min-height: 64px;
+}
+.o-crm-value-long > span,
+.o-crm-value-wrap > span {
+  white-space: pre-wrap;
+}
+
+/* ═══════════════ Timeline ═══════════════ */
+/* The composer: an Optic well holding the text, then what to log and Log. */
+:root[data-finish="optic"] [data-slot="input-group"].o-crm-composer {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  min-height: 0;
+}
+:root[data-finish="optic"] .o-crm-composer [data-slot="input-group-control"] {
+  min-height: 64px;
+  padding: 10px 12px 6px;
+  resize: none;
+  line-height: 20px;
+}
+:root[data-finish="optic"]
+  .o-crm-composer
+  [data-slot="input-group-addon"].o-crm-composer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-crm-composer-date {
+  width: auto;
+  height: var(--o-h-sm);
+  min-height: var(--o-h-sm);
+  font-size: var(--o-t-xs);
+}
+.o-crm-composer-send {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.o-crm-composer-error {
+  color: var(--o-bad);
+  font-size: var(--o-t-xs);
+}
+@media (max-width: 639px) {
+  .o-crm-seg-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.o-crm-timeline {
+  gap: 12px;
+  padding-bottom: 24px;
+}
+.o-crm-timeline-view {
+  width: 168px;
+}
+.o-crm-timeline-loading {
+  display: grid;
+  gap: 16px;
+  padding: 12px 0;
+}
+.o-crm-timeline-empty {
+  padding: 4px 0;
+  color: var(--o-ink-2);
+}
+.o-crm-timeline-more {
+  margin-top: 16px;
+}
+/* A day: its date stays at the top while its entries scroll under it. */
+.o-crm-day {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--sheet-pad, 24px));
+  padding: 10px var(--sheet-pad, 24px) 6px;
+  background: var(--o-float-face);
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+  font-weight: 600;
+}
+.o-crm-entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.o-crm-entries > li + li {
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-crm-entry {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+}
+.o-crm-entry-icon {
+  display: flex;
+  flex: none;
+  margin-top: 2px;
+  color: var(--o-ink-3);
+}
+.o-crm-entry-icon svg {
+  width: 16px;
+  height: 16px;
+}
+/* A captured message: a rule down its side, stronger for what we sent. */
+.o-crm-msg {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0 8px 12px;
+  box-shadow: inset 2px 0 0 var(--o-line-2);
+}
+.o-crm-msg[data-outbound] {
+  box-shadow: inset 2px 0 0 var(--o-ink-3);
+}
+/* A long value with no label (About, Description) bleeds its hover face
+   into the gutters, so its text sits on the section's text edge. */
+.o-crm-sec > .o-crm-value-long,
+.o-crm-sec > .o-crm-value {
+  width: calc(100% + 20px);
+  margin: 0 -10px;
+}
+/* Inside the sheet, Tailwind's small text follows Optic's scale (13px). */
+.o-crm-sheet .text-sm {
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+}
+
+/* ═══════════════ Loading ═══════════════ */
+.o-crm-loading {
+  display: grid;
+  gap: 18px;
+  padding: 24px var(--o-pad);
+}
+.o-crm-loading-title {
+  width: 192px;
+  height: 24px;
+  border-radius: var(--o-r-sm);
+}
+
+/* ═══════════════ Overview ═══════════════ */
+/* Rows inside an overview panel: hairlines between, the name over a quiet
+   line, a figure at the end. A leading checkbox, logo or icon sits in the
+   lead box, so every panel's text starts at the same edge. */
+.o-crm-dash-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.o-crm-dash-list > li + li {
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+/* The Open deals head's pipeline line: its parts wrap whole on a phone. */
+.o-crm-dash-meta {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.o-crm-dash-meta > span {
+  white-space: nowrap;
+}
+/* On a phone it takes its own line under the title and the panel's link. */
+@media (max-width: 639px) {
+  .o-area-dashboard .o-dash-meta:has(> .o-crm-dash-meta) {
+    order: 1;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+.o-crm-dash-row {
+  display: flex;
+  align-items: center;
+  gap: var(--o-lead-gap);
+  padding: 10px 0;
+}
+.o-crm-dash-row.o-crm-dash-top {
+  align-items: flex-start;
+}
+.o-crm-dash-check {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: var(--o-lead-ic);
+  margin-top: 2px;
+}
+.o-crm-dash-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.o-crm-dash-name {
+  overflow: hidden;
+  color: var(--o-ink);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-dash-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--o-line-2);
+  text-underline-offset: 4px;
+}
+.o-crm-dash-sub {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-dash-follow {
+  color: var(--o-accent-text);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+}
+.o-crm-dash-amount {
+  flex: none;
+  width: 64px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.o-crm-dash-overdue {
+  flex: none;
+  color: var(--o-bad);
+  font-size: var(--o-t-xs);
+  line-height: 20px;
+  white-space: nowrap;
+}
+.o-crm-dash-quiet {
+  color: var(--o-ink-2);
+}
+.o-crm-dash-activity {
+  display: flex;
+  align-items: center;
+  gap: var(--o-lead-gap);
+  min-width: 0;
+}
+.o-crm-dash-activity svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 calc((var(--o-lead-ic) - 16px) / 2);
+  color: var(--o-ink-3);
+}
+.o-crm-dash-activity > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A deal's value against the largest: one hue on a lighter track. */
+.o-crm-meter {
+  display: block;
+  flex: none;
+  width: 80px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--chart-1) 15%, transparent);
+}
+.o-crm-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--chart-1);
+}
+@media (max-width: 639px) {
+  .o-crm-meter {
+    display: none;
+  }
+}
+/* A list: its name and size, its stages as one bar, then a key. */
+.o-crm-dash-list-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+}
+.o-crm-dash-list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.o-crm-dash-due {
+  margin-left: auto;
+}
+.o-crm-dash-due:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The Sales trend's axis labels in Optic's hint ink, as OpenSEO's charts'
+   (12 px, set on the chart). */
+.o-area-dashboard {
+  --trend-axis-color: var(--o-ink-3);
+}
+/* The Sales trend is a recharts chart: its keyboard layer makes the chart
+   focusable and the shared chart hides its outline, so it wears the ring
+   OpenSEO's own charts wear (.o-dash-chart). */
+.o-area-dashboard .recharts-surface:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+.o-crm-stage-bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--o-track);
+}
+.o-crm-stage-bar > span {
+  height: 100%;
+}
+.o-crm-stage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+}
+.o-crm-stage-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.o-crm-stage-key:hover {
+  color: var(--o-ink);
+}
+.o-crm-stage-n {
+  color: var(--o-ink);
+  font-variant-numeric: tabular-nums;
+}
+.o-crm-stat-note {
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+}
+
+/* ═══════════════ Settings ═══════════════
+   OpenSEO's workspace sections (workspace.css), with what the CRM's settings
+   add: a section's other content, rows whose control is several buttons,
+   stacked rows, folded settings and command wells that wrap. */
+.o-area-workspace .o-crm-ws-main > :not(.o-ws-sec-body, form, details) {
+  margin: 0 var(--o-pad) 16px;
+}
+.o-area-workspace
+  .o-crm-ws-main
+  > .o-ws-sec-body
+  + :not(.o-ws-sec-body, form, details) {
+  margin-top: 16px;
+}
+.o-area-workspace .o-crm-ws-main > * + .o-ws-sec-body {
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+/* A form's Save bar sits under its rows, across the whole panel. */
+.o-area-workspace .o-ws-sec-body:not(.o-ws-flush) > .o-ws-sec-foot {
+  margin: 0 calc(-1 * var(--o-pad));
+}
+.o-area-workspace .o-ws-row-ctl.o-crm-ws-ctl {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.o-area-workspace .o-ws-row.o-crm-ws-row-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.o-area-workspace .o-crm-ws-row-stacked .o-ws-row-ctl.o-crm-ws-ctl {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+@container (max-width: 600px) {
+  .o-area-workspace .o-ws-row-ctl.o-crm-ws-ctl {
+    justify-content: flex-start;
+  }
+}
+.o-area-workspace .o-crm-ws-sub {
+  padding: 16px var(--o-pad) 4px;
+  box-shadow: inset 0 1px 0 var(--o-line);
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  font-weight: 500;
+  line-height: 16px;
+}
+.o-area-workspace .o-crm-ws-sub + .o-ws-sec-body {
+  box-shadow: none;
+}
+.o-crm-ws-logo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.o-crm-ws-logo-label > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.o-crm-ws-desc-more {
+  display: block;
+  margin-top: 4px;
+}
+.o-area-workspace .o-crm-ws-select {
+  width: 176px;
+}
+.o-area-workspace .o-crm-ws-select.o-crm-ws-wide {
+  width: 288px;
+}
+@container (max-width: 600px) {
+  .o-area-workspace .o-crm-ws-select,
+  .o-area-workspace .o-crm-ws-select.o-crm-ws-wide {
+    width: 100%;
+  }
+}
+.o-area-workspace .o-crm-days {
+  width: 80px;
+}
+.o-area-workspace .o-crm-ws-pad {
+  padding: 16px var(--o-pad);
+}
+.o-area-workspace .o-crm-ws-quiet {
+  color: var(--o-ink-2);
+}
+.o-area-workspace .o-crm-ws-credit {
+  padding: 10px var(--o-pad);
+  box-shadow: inset 0 1px 0 var(--o-line);
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+  text-align: right;
+}
+.o-area-workspace .o-crm-ws-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--o-line-2);
+  text-underline-offset: 3px;
+}
+.o-area-workspace .o-crm-ws-credit a:hover {
+  color: var(--o-ink);
+}
+.o-crm-strong {
+  color: var(--o-ink);
+  font-weight: 500;
+}
+.o-crm-title-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.o-crm-title-status > .o-ws-status {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+/* A note that says two things: a bold first line, then what to do. */
+.o-crm-note-title {
+  font-weight: 600;
+}
+.o-crm-note-more > summary {
+  color: var(--o-ink-2);
+  cursor: pointer;
+}
+.o-crm-note-more > p {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+/* A command or tag to copy: the whole of it shows, wrapped. */
+.o-ws-cmd.o-crm-cmd pre {
+  overflow-x: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.o-crm-quote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 560px;
+  padding: 8px 4px 8px 12px;
+  border-radius: var(--o-r-ctl);
+  background: var(--o-fill);
+  box-shadow: inset 0 0 0 1px var(--o-line);
+}
+.o-crm-quote > p {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+.o-crm-steps {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  line-height: 18px;
+  list-style: decimal;
+}
+.o-crm-rate-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.o-crm-rate-currency {
+  width: 224px;
+}
+.o-crm-rate-value {
+  width: 176px;
+}
+/* Folded settings: on the page a panel the sections open under; inside a
+   section a row its rows open under. */
+.o-crm-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+.o-crm-more > summary::-webkit-details-marker {
+  display: none;
+}
+.o-crm-more > summary:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+.o-crm-more-caret {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--o-ink-3);
+  transition: rotate 160ms;
+}
+.o-crm-more[open] > summary .o-crm-more-caret {
+  rotate: 180deg;
+}
+.o-crm-more:not(.o-crm-more-in) > .o-crm-more-sum {
+  min-height: 60px;
+  padding: 16px var(--o-pad);
+}
+.o-crm-more:not(.o-crm-more-in) > .o-crm-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-gap);
+  margin-top: var(--o-gap);
+}
+.o-crm-more-in > .o-crm-more-sum {
+  min-height: 56px;
+  padding: 0 var(--o-pad);
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-crm-more-in > .o-crm-more-sum:focus-visible {
+  outline-offset: -2px;
+}
+/* Optic's touch-screen 16px (Safari's zoom guard) loses to its own
+   input-group rule, so a field with a prefix ("https://") zoomed on focus.
+   Report upstream to OpenSEO; drop this once Optic carries the fix. */
+@media (pointer: coarse) {
+  :root[data-finish="optic"]
+    [data-slot="input-group"]
+    [data-slot="input-group-control"] {
+    font-size: 16px;
+  }
+}
+
+/* Two fields side by side in a dialog (first and last name). */
+.o-crm-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+}
+@media (max-width: 520px) {
+  .o-crm-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ═══════════════ Import ═══════════════ */
+.o-crm-import-pick,
+.o-crm-import-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.o-crm-import-pick {
+  gap: 12px;
+}
+.o-crm-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 24px;
+  border: 1px dashed var(--o-line-2);
+  border-radius: var(--o-r-ctl);
+  background: var(--o-well);
+  color: var(--o-ink);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: background 120ms;
+}
+.o-crm-drop:hover {
+  background: var(--o-hover);
+}
+.o-crm-drop:focus-within {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+.o-crm-drop > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--o-ink-3);
+}
+.o-crm-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--o-accent-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.o-crm-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.o-crm-link:disabled {
+  color: var(--o-ink-3);
+  cursor: default;
+  text-decoration: none;
+}
+.o-crm-import-muted {
+  color: var(--o-ink-2);
+}
+.o-crm-import-bad {
+  color: var(--o-bad);
+}
+.o-crm-import-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  white-space: normal;
+}
+.o-crm-import-error > span:last-child:not(.o-ws-status) {
+  color: var(--o-bad);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+}
+.o-crm-import-box {
+  max-height: 45vh;
+  overflow: auto;
+  border-radius: var(--o-r-ctl);
+  box-shadow: inset 0 0 0 1px var(--o-line);
+}
+.o-crm-import-target {
+  width: 100%;
+}
+.o-crm-pair.o-crm-pair-tight {
+  gap: 8px;
+}
+.o-crm-import-stage {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+}
+.o-crm-import-stage [data-slot="select-trigger"] {
+  width: 192px;
+}
+.o-crm-import-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.o-crm-import-totals > div {
+  padding: 10px 12px;
+  border-radius: var(--o-r-ctl);
+  background: var(--o-well);
+  box-shadow: inset 0 0 0 1px var(--o-line);
+}
+.o-crm-import-totals dt {
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+}
+.o-crm-import-totals dd {
+  margin-top: 2px;
+  color: var(--o-ink);
+  font-size: var(--o-t-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 28px;
+}
+.o-crm-import-totals dd[data-bad] {
+  color: var(--o-bad);
+}
+@media (max-width: 520px) {
+  .o-crm-import-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* A preview row with an error grows to show the error in full. */
+.o-crm-import-box .o-row {
+  height: auto;
+  min-height: var(--o-row);
+}
+.o-crm-import-box .o-cell:has(.o-crm-import-error) {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  white-space: normal;
+}
+
+/* ═══════════════ Fields sheet ═══════════════ */
+:root[data-finish="optic"] .o-crm-sheet.o-crm-fields {
+  width: min(448px, calc(100vw - 24px));
+}
+@media (max-width: 639px) {
+  :root[data-finish="optic"] .o-crm-sheet.o-crm-fields {
+    width: auto;
+  }
+}
+.o-crm-fields-head {
+  flex-wrap: wrap;
+}
+.o-crm-fields-tabs {
+  flex-basis: 100%;
+}
+.o-crm-fields-scroll,
+.o-crm-fields-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.o-crm-fields-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px var(--sheet-pad);
+}
+.o-crm-fields-form {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.o-crm-fields-pad {
+  padding: 16px var(--sheet-pad);
+}
+.o-crm-fields-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 12px var(--sheet-pad);
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-crm-fields-disclosure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--sheet-pad);
+  box-shadow: inset 0 -1px 0 var(--o-line);
+  color: var(--o-ink);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.o-crm-fields-disclosure:hover {
+  background: var(--o-hover);
+}
+.o-crm-fields-disclosure > span:first-of-type {
+  flex: 1;
+}
+.o-crm-fields-disclosure > svg {
+  width: 14px;
+  height: 14px;
+  color: var(--o-ink-3);
+  transition: rotate 160ms;
+}
+.o-crm-fields-disclosure[data-panel-open] > svg {
+  rotate: 90deg;
+}
+.o-crm-fields-sub {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  box-shadow: inset 0 -1px 0 var(--o-line);
+}
+.o-crm-fields-sub > li:not(.o-crm-fields-sub-row) {
+  padding: 3px var(--sheet-pad) 3px calc(var(--sheet-pad) + 22px);
+  color: var(--o-ink-2);
+}
+.o-crm-fields-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 var(--sheet-pad) 0 calc(var(--sheet-pad) + 22px);
+}
+.o-crm-fields-sub-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--o-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-fields-group {
+  padding: 16px var(--sheet-pad) 6px;
+}
+.o-crm-fields-group > h3 {
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+  font-weight: 500;
+  line-height: 16px;
+}
+.o-crm-fields-group > p {
+  margin-top: 2px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+}
+.o-crm-field-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px var(--sheet-pad);
+  box-shadow: inset 0 -1px 0 var(--o-line);
+}
+.o-crm-fields-loading > .o-crm-field-row > .o-ghost {
+  height: 12px;
+}
+.o-crm-field-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.o-crm-field-name,
+.o-crm-field-summary {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-field-name {
+  color: var(--o-ink);
+  font-weight: 500;
+}
+.o-crm-field-summary {
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+}
+.o-crm-field-type {
+  flex: none;
+  width: 88px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  text-align: right;
+}
+.o-crm-fields-more {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-crm-fields-more > summary {
+  color: var(--o-ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+.o-crm-coverage {
+  padding: 10px 12px;
+  border-radius: var(--o-r-ctl);
+  background: var(--o-well);
+  box-shadow: inset 0 0 0 1px var(--o-line);
+}
+.o-crm-coverage > p + p {
+  font-size: var(--o-t-xs);
+  line-height: 16px;
+}
+
+/* ═══════════════ Quick switcher ═══════════════ */
+/* OpenSEO has no palette: the switcher is the glass dialog's surface with a
+   search field on top and the popup items under it. */
+:root[data-finish="optic"] [data-slot="dialog-content"].o-crm-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: calc(100% - 32px);
+  max-width: 560px;
+  padding: 0;
+  overflow: hidden;
+  /* Pinned near the top, so the field stays put as matches arrive. */
+  top: min(16dvh, 120px);
+  --tw-translate-y: 0;
+}
+.o-crm-switch-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--o-line-2);
+  color: var(--o-ink-2);
+}
+.o-crm-switch-search > svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.o-crm-switch-search:has(> .o-crm-switch-input:focus-visible) {
+  border-bottom-color: var(--o-focus);
+}
+.o-crm-switch-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--o-ink);
+  font-family: var(--o-font);
+  font-size: var(--o-t-md);
+  outline: none;
+}
+.o-crm-switch-input::placeholder {
+  color: var(--o-ink-3);
+}
+@media (pointer: coarse) {
+  .o-crm-switch-input {
+    font-size: 16px;
+  }
+}
+.o-crm-switch-empty {
+  display: flex;
+  justify-content: center;
+  padding: 22px 18px;
+  text-align: center;
+}
+.o-crm-switch-list {
+  max-height: min(360px, 60dvh);
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.o-crm-switch-list:empty {
+  display: none;
+}
+.o-crm-switch-group {
+  padding: 8px 10px 4px;
+}
+.o-crm-switch-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+.o-crm-switch-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.o-crm-switch-text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-crm-switch-detail {
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  font-weight: 400;
+}
+
+/* ═══════════════ My views ═══════════════ */
+.o-crm-views {
+  display: flex;
+  flex-direction: column;
+  max-height: 384px;
+  margin: 0 -24px;
+  overflow-y: auto;
+  border-top: 1px solid var(--o-line-2);
+  border-bottom: 1px solid var(--o-line-2);
+}
+.o-crm-view-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--o-row);
+  padding: 6px 16px 6px 24px;
+  font-size: var(--o-t-sm);
+}
+.o-crm-view-row + .o-crm-view-row {
+  border-top: 1px solid var(--o-line-2);
+}
+.o-crm-view-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.o-crm-view-input {
+  flex: 1;
+  min-width: 0;
+}
+.o-crm-view-shared {
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+}
+@media (max-width: 520px) {
+  .o-crm-views {
+    margin: 0 -20px;
+  }
+  .o-crm-view-row {
+    padding-left: 20px;
+  }
+}
+
+/* ═══════════════ Onboarding ═══════════════ */
+.o-crm-auth-ghost {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.o-crm-auth-ghost > .o-ghost {
+  height: 36px;
+}
+.o-crm-auth-ghost > .o-ghost:last-child {
+  width: 40%;
+  align-self: flex-end;
+}
+.o-crm-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.o-crm-auth-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The shared Button wears .o-btn, which is position: relative (for its
+   touch target) and beat the sheet close button's absolute: on the phone
+   nav drawer it fell to the bottom-left corner, half off the screen. */
+.o-btn[data-slot="sheet-close"] {
+  position: absolute;
+}
+
+/* Paired overview panels size to their content: a panel with one overdue
+   task isn't stretched to the height of the lists beside it. */
+.o-area-dashboard .o-dash-grid {
+  align-items: start;
+}
+
+/* Optic's edge fade on a sideways scroller, on the side there's more:
+   tables whose chosen columns don't fit, and boards. */
+.o-tbl-scroll[data-more="end"],
+.o-crm-board[data-more="end"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.o-tbl-scroll[data-more="start"],
+.o-crm-board[data-more="start"] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
+}
+.o-tbl-scroll[data-more="both"],
+.o-crm-board[data-more="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 28px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+}
