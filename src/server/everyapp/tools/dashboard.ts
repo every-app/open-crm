@@ -14,7 +14,7 @@ const total = z.object({ count: z.number(), value: z.number() });
 export const dashboardTools = {
   get_sales_summary: dealTool({
     description:
-      "Home's sales summary in the reporting currency: open pipeline by stage, closing this month, won this month and last, win rate, average deal and cycle over 90 days, a six-month trend, the biggest open deals, overdue tasks and recent activity. scope: me (the caller's deals, the default) or everyone.",
+      "Home's sales summary in the reporting currency: open pipeline by stage and its historically weighted value with coverage, closing this month, won this month and last, win rate, average deal and cycle over 90 days, a six-month trend, the biggest open deals, overdue tasks and recent activity. scope: me (the caller's deals, the default) or everyone.",
     risk: "read",
     input: z.object({ scope: z.enum(DASHBOARD_SCOPES).optional() }).strict(),
     output: z.object({
@@ -33,6 +33,34 @@ export const dashboardTools = {
         ),
         total: z.number(),
         count: z.number(),
+        weighted: z
+          .object({
+            windowDays: z.number(),
+            minimumClosedDealsPerStage: z.number(),
+            value: z
+              .number()
+              .nullable()
+              .describe(
+                "Estimated value for the covered open deals, with no expected close-date cutoff. Null when no open deal has both a reporting-currency amount and enough stage history.",
+              ),
+            coveredCount: z.number(),
+            coveredValue: z
+              .number()
+              .describe(
+                "Unweighted reporting-currency value of the covered deals.",
+              ),
+            stages: z.array(
+              z.object({
+                stage: z.enum(DEAL_STAGES),
+                closed: z.number(),
+                won: z.number(),
+                winRate: z.number().nullable(),
+              }),
+            ),
+          })
+          .describe(
+            "Uses the workspace's recorded stage visits for deals that closed in the history window, even when the open pipeline is scoped to the caller. Stage win rates are null below the sample minimum. Check coverage before quoting the estimate.",
+          ),
       }),
       closingThisMonth: total,
       wonThisMonth: total,
