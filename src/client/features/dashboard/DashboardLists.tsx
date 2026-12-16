@@ -91,6 +91,17 @@ export function DealsInProgress({ summary }: { summary: DashboardSummary }) {
       }
     >
       <div className="o-dash-body">
+        {pipeline.weighted.value !== null ? (
+          <p className="o-dash-quiet">
+            Weighted pipeline{" "}
+            <strong className="o-dash-meta-strong">
+              {money(pipeline.weighted.value)}
+            </strong>{" "}
+            · {pipeline.weighted.coveredCount} of{" "}
+            {formatCount(pipeline.count, "deal")} covered · Based on{" "}
+            {pipeline.weighted.windowDays}-day stage win rates
+          </p>
+        ) : null}
         <ul className="o-crm-dash-list">
           {deals.map((deal) => (
             <li key={deal.id} className="o-crm-dash-row">
