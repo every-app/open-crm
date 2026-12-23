@@ -18,6 +18,7 @@ What each release changes for a self-hosted CRM. To upgrade, see [Upgrading](sel
 - Companies and Contacts are tabs under Directory. Workspace settings links directly to member management on Every App.
 - Simplified onboarding, dashboard drill-downs, record details and activity filters. Archived records now live in Filters and show their deletion date; retention changes require confirmation.
 - Empty sales metrics and charts stay hidden.
+- Overview shows a weighted pipeline beside the open one: each stage's open value times the share of deals recorded at that stage that were won, over the last 90 days. A stage counts once 30 such deals have closed, and the line says how many deals and how much value it covers. `get_sales_summary` returns it too.
 - Overview starts with the team's data; the owner filter appears only when deals have different owners. Workspace setup needs only a name. Added creator-owned company/deal defaults.
 - New companies created through MCP belong to the caller unless `ownerEmail` names another member.
 - Grouped settings into Workspace, Connections and Tracking. Added mobile settings navigation, CSV templates, simpler field setup and actionable connection errors.

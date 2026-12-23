@@ -156,6 +156,119 @@ describe("DashboardService", () => {
     ]);
   });
 
+  it("weights open deals by observed workspace stage outcomes and reports partial coverage", async () => {
+    const now = Date.now();
+    const daysAgo = (days: number) =>
+      new Date(now - days * 86_400_000).toISOString();
+    const closed = daysAgo(1);
+    const move = (
+      id: string,
+      dealId: string,
+      from: string,
+      to: string,
+      { at = closed, organization = "org_a" } = {},
+    ) =>
+      database.exec(`
+        INSERT INTO activity (id, organization_id, deal_id, type, occurred_at, meta)
+        VALUES ('${id}', '${organization}', '${dealId}', 'STAGE_CHANGE', '${at}',
+          json_object('from', '${from}', 'to', '${to}'))
+      `);
+
+    await deal("demo open", { amount: 50000 });
+    await deal("contract open", { stage: "CONTRACT_SENT", amount: 10000 });
+    await deal("sparse open", { stage: "QUALIFIED_TO_BUY", amount: 20000 });
+    await deal("unconverted open", {
+      stage: "CONTRACT_SENT",
+      currency: "CHF",
+      base: null,
+    });
+    await deal("other owner open", { owner: "user_c", amount: 10000 });
+
+    // Some deals reached only an initial stage. Others moved into Contract
+    // before closing. All history is from a different owner in this workspace.
+    for (let index = 0; index < 30; index++) {
+      const demoOutcome = index < 15 ? "CLOSED_WON" : "UNQUALIFIED_TO_BUY";
+      const contractOutcome = index < 24 ? "CLOSED_WON" : "CLOSED_LOST";
+      await deal(`demo ${index}`, {
+        stage: demoOutcome,
+        closed,
+        owner: "user_c",
+      });
+      await move(
+        `demo move ${index}`,
+        `demo ${index}`,
+        "DEMO_BOOKED",
+        demoOutcome,
+      );
+      await deal(`contract ${index}`, {
+        stage: contractOutcome,
+        closed,
+        owner: "user_c",
+      });
+      await move(
+        `contract move ${index}`,
+        `contract ${index}`,
+        index < 29 ? "QUALIFIED_TO_BUY" : "DEMO_BOOKED",
+        "CONTRACT_SENT",
+        { at: daysAgo(2) },
+      );
+    }
+    await move("repeat", "contract 0", "CONTRACT_SENT", "CLOSED_WON");
+    await move("foreign", "demo 0", "QUALIFIED_TO_BUY", "CLOSED_WON", {
+      organization: "org_b",
+    });
+    await move("after close", "demo 1", "QUALIFIED_TO_BUY", "CLOSED_WON", {
+      at: daysAgo(0),
+    });
+    await deal("old", { stage: "CLOSED_WON", closed: daysAgo(91) });
+    await move("old move", "old", "QUALIFIED_TO_BUY", "CLOSED_WON", {
+      at: daysAgo(91),
+    });
+    await deal("archived win", { stage: "CLOSED_WON", closed, archived: true });
+    await move(
+      "archived move",
+      "archived win",
+      "QUALIFIED_TO_BUY",
+      "CLOSED_WON",
+    );
+    await deal("direct win", { stage: "CLOSED_WON", closed });
+
+    const mine = await DashboardService.summary("org_a", "user_a", "me");
+    expect(mine.pipeline).toMatchObject({
+      total: 80000,
+      count: 4,
+      weighted: {
+        windowDays: 90,
+        minimumClosedDealsPerStage: 30,
+        value: 32193.55,
+        coveredCount: 2,
+        coveredValue: 60000,
+        stages: [
+          { stage: "DEMO_BOOKED", closed: 31, won: 15, winRate: 15 / 31 },
+          { stage: "QUALIFIED_TO_BUY", closed: 29, won: 24, winRate: null },
+          {
+            stage: "DECISION_MAKER_BOUGHT_IN",
+            closed: 0,
+            won: 0,
+            winRate: null,
+          },
+          { stage: "CONTRACT_SENT", closed: 30, won: 24, winRate: 0.8 },
+        ],
+      },
+    });
+    const everyone = await DashboardService.summary(
+      "org_a",
+      "user_a",
+      "everyone",
+    );
+    expect(everyone.pipeline.weighted).toMatchObject({
+      value: 37032.26,
+      coveredCount: 3,
+      coveredValue: 70000,
+      stages: mine.pipeline.weighted.stages,
+    });
+  });
+
   it("shows my overdue tasks and recent activity, and nothing of another organization", async () => {
     await deal("demo");
     await database.exec(`

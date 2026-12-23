@@ -2,11 +2,13 @@ import {
   and,
   asc,
   count,
+  countDistinct,
   desc,
   eq,
   gte,
   inArray,
   isNull,
+  lte,
   lt,
   or,
   sql,
@@ -15,7 +17,7 @@ import {
 import { db } from "@/db";
 import { activity, company, deal, user } from "@/db/schema";
 import { countedIn } from "@/server/features/currency/repositories/DealConversionRepository";
-import { OPEN_DEAL_STAGES } from "@/shared/deal-stages";
+import { CLOSED_DEAL_STAGES, OPEN_DEAL_STAGES } from "@/shared/deal-stages";
 
 // The deal figures behind Home. Money only ever adds up base amounts counted
 // in the reporting currency (DealConversionRepository's countedIn); counts
@@ -42,6 +44,10 @@ async function openByStage(scope: DealScope, base: string) {
     .select({
       stage: deal.stage,
       deals: count(),
+      valuedDeals:
+        sql<number>`count(case when ${countedIn(base)} then 1 end)`.mapWith(
+          Number,
+        ),
       value:
         sql<number>`coalesce(sum(case when ${countedIn(base)} then ${deal.baseAmount} end), 0)`.mapWith(
           Number,
@@ -50,6 +56,49 @@ async function openByStage(scope: DealScope, base: string) {
     .from(deal)
     .where(and(dealsInScope(scope), inArray(deal.stage, OPEN_DEAL_STAGES)))
     .groupBy(deal.stage);
+}
+
+/** Recent closed deals that reached each open stage, counted once per stage. */
+async function stageOutcomes(
+  organizationId: string,
+  since: string,
+  through: string,
+) {
+  const stage = sql<string>`stage_move.value`;
+  return db
+    .select({
+      stage,
+      closed: countDistinct(deal.id),
+      won: sql<number>`count(distinct case when ${deal.stage} = 'CLOSED_WON' then ${deal.id} end)`.mapWith(
+        Number,
+      ),
+    })
+    .from(deal)
+    .innerJoin(
+      activity,
+      and(
+        eq(activity.organizationId, deal.organizationId),
+        eq(activity.dealId, deal.id),
+        eq(activity.type, "STAGE_CHANGE"),
+        gte(activity.occurredAt, deal.createdAt),
+        lte(activity.occurredAt, deal.closedAt),
+      ),
+    )
+    .innerJoin(
+      // A move out of the initial stage is evidence the deal reached it, too.
+      sql`json_each(case when json_valid(${activity.meta}) then ${activity.meta} end) as stage_move`,
+      sql`stage_move.key in ('from', 'to')`,
+    )
+    .where(
+      and(
+        dealsInScope({ organizationId, ownerId: null }),
+        inArray(deal.stage, CLOSED_DEAL_STAGES),
+        gte(deal.closedAt, since),
+        lte(deal.closedAt, through),
+        inArray(stage, OPEN_DEAL_STAGES),
+      ),
+    )
+    .groupBy(stage);
 }
 
 /** Deals created or closed on or after `since`: the trend and the rates. */
@@ -222,6 +271,7 @@ export const DashboardRepository = {
   hasDeals,
   multipleOwners,
   openByStage,
+  stageOutcomes,
   createdOrClosedSince,
   closingBetween,
   biggestOpen,

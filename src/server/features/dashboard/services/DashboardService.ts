@@ -18,6 +18,7 @@ import type { DashboardScope } from "@/types/schemas/dashboard";
 
 const TREND_MONTHS = 6;
 const RATE_WINDOW_DAYS = 90;
+const MIN_STAGE_OUTCOMES = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const BIGGEST_OPEN = 6;
 const OVERDUE_TASKS = 10;
@@ -136,6 +137,9 @@ async function summary(
     monthOf(now, index - (TREND_MONTHS - 1)),
   );
   const thisMonth = monthOf(now, 0);
+  const rateStart = new Date(
+    now.getTime() - RATE_WINDOW_DAYS * DAY_MS,
+  ).toISOString();
   const [base, { dealsEnabled }] = await Promise.all([
     ConversionService.reportingCurrency(organizationId),
     WorkspaceRepository.getOrCreate(organizationId),
@@ -143,6 +147,7 @@ async function summary(
 
   const [
     byStage,
+    stageOutcomes,
     history,
     closingThisMonth,
     biggestOpen,
@@ -154,6 +159,11 @@ async function summary(
     multipleOwners,
   ] = await Promise.all([
     DashboardRepository.openByStage(deals, base),
+    DashboardRepository.stageOutcomes(
+      organizationId,
+      rateStart,
+      now.toISOString(),
+    ),
     DashboardRepository.createdOrClosedSince(deals, `${months[0]}-01`),
     DashboardRepository.closingBetween(
       deals,
@@ -189,6 +199,28 @@ async function summary(
     };
   });
 
+  const weightedStages = stages.map(({ stage }) => {
+    const outcomes = stageOutcomes.find((row) => row.stage === stage);
+    const open = byStage.find((row) => row.stage === stage);
+    const closed = outcomes?.closed ?? 0;
+    const won = outcomes?.won ?? 0;
+    const winRate = closed >= MIN_STAGE_OUTCOMES ? won / closed : null;
+    const value = winRate === null ? 0 : (open?.value ?? 0);
+    return {
+      stage,
+      closed,
+      won,
+      winRate,
+      coveredCount: winRate === null ? 0 : (open?.valuedDeals ?? 0),
+      coveredValue: value,
+      weightedValue: value * (winRate ?? 0),
+    };
+  });
+  const coveredCount = weightedStages.reduce(
+    (sum, stage) => sum + stage.coveredCount,
+    0,
+  );
+
   return {
     scope,
     reportingCurrency: base,
@@ -200,15 +232,38 @@ async function summary(
         base,
       ),
       count: stages.reduce((sum, stage) => sum + stage.count, 0),
+      weighted: {
+        windowDays: RATE_WINDOW_DAYS,
+        minimumClosedDealsPerStage: MIN_STAGE_OUTCOMES,
+        value:
+          coveredCount === 0
+            ? null
+            : roundMoney(
+                weightedStages.reduce(
+                  (sum, stage) => sum + stage.weightedValue,
+                  0,
+                ),
+                base,
+              ),
+        coveredCount,
+        coveredValue: roundMoney(
+          weightedStages.reduce((sum, stage) => sum + stage.coveredValue, 0),
+          base,
+        ),
+        stages: weightedStages.map(({ stage, closed, won, winRate }) => ({
+          stage,
+          closed,
+          won,
+          winRate,
+        })),
+      },
     },
     ...dealHistory(history, {
       base,
       months,
       thisMonth,
       lastMonth: monthOf(now, -1),
-      rateStart: new Date(
-        now.getTime() - RATE_WINDOW_DAYS * DAY_MS,
-      ).toISOString(),
+      rateStart,
     }),
     closingThisMonth: {
       count: closingThisMonth.deals,

@@ -296,7 +296,28 @@ describe("timeline tools", () => {
     ).toMatchObject({
       scope: "everyone",
       reportingCurrency: "USD",
-      pipeline: { total: 5000, count: 1 },
+      pipeline: {
+        total: 5000,
+        count: 1,
+        weighted: {
+          windowDays: 90,
+          minimumClosedDealsPerStage: 30,
+          value: null,
+          coveredCount: 0,
+          coveredValue: 0,
+          stages: [
+            { stage: "DEMO_BOOKED", closed: 0, won: 0, winRate: null },
+            { stage: "QUALIFIED_TO_BUY", closed: 0, won: 0, winRate: null },
+            {
+              stage: "DECISION_MAKER_BOUGHT_IN",
+              closed: 0,
+              won: 0,
+              winRate: null,
+            },
+            { stage: "CONTRACT_SENT", closed: 0, won: 0, winRate: null },
+          ],
+        },
+      },
       biggestOpen: [{ name: "Acme pilot", company: { id: companyId } }],
     });
   });
