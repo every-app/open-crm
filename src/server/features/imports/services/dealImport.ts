@@ -56,12 +56,23 @@ function stageOf(raw: string | null): DealStage | null {
   return stage;
 }
 
-/** "$12,500.00" → 12500; a symbol or code around the number is dropped. */
-function amountOf(raw: string | null): number | null {
+// A currency symbol ($, €, US$) or a code the CRM keeps.
+const CURRENCY_MARK = `(?:[A-Z]{0,2}\\p{Sc}|${CURRENCY_CODES.join("|")})`;
+const LEADING_MARK = new RegExp(`^(-?)\\s*${CURRENCY_MARK}\\s*`, "iu");
+const TRAILING_MARK = new RegExp(`\\s*${CURRENCY_MARK}$`, "iu");
+
+// Digits, optionally grouped by commas, with up to two decimals.
+const PLAIN_AMOUNT = /^-?(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/;
+
+/** "$12,500.00" → 12500; anything unclear, like "50k" or "1.234,56", fails. */
+export function amountOf(raw: string | null): number | null {
   if (!raw) return null;
-  const number = raw.replace(/[^\d.-]/g, "");
-  const amount = Number(number);
-  if (!/^-?\d*\.?\d+$/.test(number) || !Number.isFinite(amount)) {
+  const number = raw
+    .trim()
+    .replace(LEADING_MARK, "$1")
+    .replace(TRAILING_MARK, "");
+  const amount = Number(number.replaceAll(",", ""));
+  if (!PLAIN_AMOUNT.test(number) || !Number.isFinite(amount)) {
     throw new RowError(`"${raw}" is not an amount.`);
   }
   if (amount < 0) throw new RowError("An amount can't be negative.");
